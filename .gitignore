@@ -1,0 +1,29 @@
+node_modules/
+.next/
+.npm-cache/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+npm-debug.log*
+prisma/generated/
+
+# Local tooling, deployment links, and review artifacts
+/.evo/
+/.vercel/
+/.codex/
+/.vscode/
+/.idea/
+/.playwright/
+/.playwright-cli/
+/playwright-report/
+/test-results/
+/design-qa.md
+/docs/source-product-urls.txt
+
+# Local exports and temporary files
+*.dump
+*.log
+.DS_Store
+Thumbs.db

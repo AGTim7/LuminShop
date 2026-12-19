@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../prisma/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Brand {
+  id       BigInt    @id @default(autoincrement())
+  slug     String    @unique
+  name     String
+  products Product[]
+  @@map("brands")
+}
+
+model Product {
+  id             BigInt           @id @default(autoincrement())
+  slug           String           @unique
+  brandId        BigInt           @map("brand_id")
+  name           String
+  audience       String?
+  typeLabel      String           @map("type_label")
+  seoTitle       String           @map("seo_title")
+  seoDescription String?          @map("seo_description")
+  isPublished    Boolean          @default(false) @map("is_published")
+  publishedAt    DateTime?        @map("published_at") @db.Timestamptz(6)
+  sortPosition   Int              @map("sort_position")
+  image          String[]         @default([])
+  catalogImportNote String?       @map("catalog_import_note")
+  brand          Brand            @relation(fields: [brandId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  variants       ProductVariant[]
+  notes          ProductNote[]
+  flags          ProductFlag[]
+  privateCatalogPhoto CatalogProductPhoto?
+  @@index([brandId, sortPosition, id], map: "products_brand_order_idx")
+  @@index([audience, sortPosition, id], map: "products_audience_order_idx")
+  @@map("products")
+}
+
+model ProductVariant {
+  id              BigInt      @id @default(autoincrement())
+  productId       BigInt      @map("product_id")
+  sku             String      @unique
+  label           String
+  typeLabel       String      @map("type_label")
+  formatLabel     String      @map("format_label")
+  volumeMl        Decimal?    @map("volume_ml")
+  basePriceMinor  BigInt?     @map("base_price_minor")
+  priceMinor      BigInt?     @map("price_minor")
+  availability    String      @default("unknown")
+  position        Int
+  previewPosition Int?        @map("preview_position")
+  product         Product     @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  orderItems      OrderItem[]
+  supplierPrice   CatalogSupplierPrice?
+  privatePhoto    CatalogVariantPhoto?
+  @@unique([productId, position])
+  @@unique([productId, previewPosition])
+  @@map("product_variants")
+}
+
+model CatalogVariantPhoto {
+  variantId      BigInt         @id @map("variant_id")
+  bucket         String
+  objectKey      String         @map("object_key")
+  sourceSku      String         @map("source_sku")
+  sourceUrl      String         @map("source_url")
+  sourceImageUrl String         @map("source_image_url")
+  sizeBytes      Int            @map("size_bytes")
+  sha256         String
+  variant        ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  @@unique([bucket, objectKey])
+  @@map("catalog_variant_photos")
+}
+
+model CatalogPhotoObject {
+  id           BigInt                @id @default(autoincrement())
+  bucket       String
+  objectKey    String                @map("object_key")
+  sourceSha256 String                @map("source_sha256")
+  sha256       String
+  sizeBytes    Int                   @map("size_bytes")
+  width        Int
+  height       Int
+  products     CatalogProductPhoto[]
+
+  @@unique([bucket, objectKey])
+  @@map("catalog_photo_objects")
+}
+
+model CatalogProductPhoto {
+  productId        BigInt             @id @map("product_id")
+  photoObjectId    BigInt             @map("photo_object_id")
+  archiveProductId String             @map("archive_product_id")
+  archiveImagePath String             @map("archive_image_path")
+  product          Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  photoObject      CatalogPhotoObject @relation(fields: [photoObjectId], references: [id], onDelete: Restrict)
+
+  @@index([photoObjectId])
+  @@map("catalog_product_photos")
+}
+
+enum CatalogExchangeRateKey {
+  USD_RUB
+
+  @@map("catalog_exchange_rate_key")
+}
+
+model CatalogExchangeRate {
+  key           CatalogExchangeRateKey @id
+  rublesPerUnit Decimal                @map("rubles_per_unit") @db.Decimal(12, 6)
+  supplierPrices CatalogSupplierPrice[]
+  @@map("catalog_exchange_rates")
+}
+
+model CatalogSupplierPrice {
+  variantId    BigInt                 @id @map("variant_id")
+  minimumUsd   Decimal                @map("minimum_usd")
+  bestSupplier String                 @map("best_supplier")
+  suppliers    String[]
+  priceDate    DateTime               @map("price_date") @db.Date
+  rateKey      CatalogExchangeRateKey @default(USD_RUB) @map("rate_key")
+  exchangeRate CatalogExchangeRate    @relation(fields: [rateKey], references: [key], onDelete: Restrict, onUpdate: NoAction)
+  variant      ProductVariant         @relation(fields: [variantId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  @@map("catalog_supplier_prices")
+}
+
+model Note {
+  id       BigInt        @id @default(autoincrement())
+  slug     String        @unique
+  name     String
+  products ProductNote[]
+  @@map("notes")
+}
+
+model ProductNote {
+  productId BigInt  @map("product_id")
+  noteId    BigInt  @map("note_id")
+  position  Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  note      Note    @relation(fields: [noteId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@id([productId, noteId])
+  @@unique([productId, position])
+  @@index([noteId, productId], map: "product_notes_note_idx")
+  @@map("product_notes")
+}
+
+model ProductFlag {
+  productId BigInt  @map("product_id")
+  flag      String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  @@id([productId, flag])
+  @@index([flag, productId], map: "product_flags_flag_idx")
+  @@map("product_flags")
+}
+
+model Order {
+  id                       BigInt      @id @default(autoincrement())
+  requestId                String      @unique @map("request_id") @db.Uuid
+  requestHash              String      @map("request_hash")
+  status                   String      @default("requested")
+  recipientName            String      @map("recipient_name")
+  recipientPhone           String      @map("recipient_phone")
+  pickupCity               String      @map("pickup_city")
+  pickupAddress            String      @map("pickup_address")
+  pickupCode               String?     @map("pickup_code")
+  pickupCountry            String      @default("RU") @map("pickup_country")
+  pickupCountryConfirmedAt DateTime    @default(now()) @map("pickup_country_confirmed_at") @db.Timestamptz(6)
+  currency                 String      @default("RUB")
+  itemsSubtotalMinor       BigInt      @map("items_subtotal_minor")
+  deliveryMinor            BigInt?     @map("delivery_minor")
+  totalMinor               BigInt?     @map("total_minor")
+  createdAt                DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime    @updatedAt @default(now()) @map("updated_at") @db.Timestamptz(6)
+  items                    OrderItem[]
+  @@index([status, createdAt, id], map: "orders_status_created_idx")
+  @@map("orders")
+}
+
+model OrderItem {
+  orderId             BigInt         @map("order_id")
+  variantId           BigInt         @map("variant_id")
+  quantity            Int
+  skuSnapshot         String         @map("sku_snapshot")
+  brandNameSnapshot   String         @map("brand_name_snapshot")
+  productNameSnapshot String         @map("product_name_snapshot")
+  variantLabelSnapshot String        @map("variant_label_snapshot")
+  unitPriceMinor      BigInt         @map("unit_price_minor")
+  order               Order          @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  variant             ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([orderId, variantId])
+  @@map("order_items")
+}

@@ -1,0 +1,221 @@
+[
+  {
+    "id": "warehouse-224d0e8482085173",
+    "url": "/product/warehouse-224d0e8482085173/",
+    "name": "Liquid Brun",
+    "brand": "French Avenue",
+    "brandId": "french-avenue",
+    "type": "Парфюмерная вода",
+    "gender": null,
+    "notes": [
+      "Корица",
+      "Апельсиновый цвет",
+      "Кардамон",
+      "Бергамот",
+      "Бурбонская ваниль",
+      "Элеми",
+      "Пралине",
+      "Амброксан",
+      "Мускус",
+      "Гваяковое дерево"
+    ],
+    "flags": [],
+    "image": "/assets/images/fragrantica/94713.jpg",
+    "volumes": [
+      {
+        "sku": "wh-6f956e3a3d813268",
+        "label": "100 мл",
+        "ml": 100,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Флакон",
+        "price": 3395,
+        "available": null
+      },
+      {
+        "sku": "wh-86dd177fbaef63c4",
+        "label": "100 мл · тестер",
+        "ml": 100,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Тестер",
+        "price": 3395,
+        "available": null
+      },
+      {
+        "sku": "wh-a2a466549486e936",
+        "label": "5 мл · отливант",
+        "ml": 5,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Отливант",
+        "price": 741,
+        "available": null
+      },
+      {
+        "sku": "wh-7be94d015b77e498",
+        "label": "2 мл · отливант",
+        "ml": 2,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Отливант",
+        "price": 363,
+        "available": null
+      }
+    ],
+    "previewVolumes": [
+      "wh-6f956e3a3d813268",
+      "wh-86dd177fbaef63c4"
+    ],
+    "seo": {
+      "title": "FRENCH AVENUE Liquid Brun",
+      "description": ""
+    }
+  },
+  {
+    "id": "warehouse-4fc9b1627e61e307",
+    "url": "/product/warehouse-4fc9b1627e61e307/",
+    "name": "Khamrah",
+    "brand": "Lattafa Perfumes",
+    "brandId": "lattafa-perfumes",
+    "type": "Парфюмерная вода",
+    "gender": "unisex",
+    "notes": [
+      "Корица",
+      "Мускатный орех",
+      "Бергамот",
+      "Финики",
+      "Пралине",
+      "Тубероза",
+      "Магониаль",
+      "Ваниль",
+      "Бобы тонка",
+      "Амбровое дерево",
+      "Мирра",
+      "Бензоин",
+      "Акигалавуд"
+    ],
+    "flags": [],
+    "image": "/assets/images/fragrantica/75805.jpg",
+    "volumes": [
+      {
+        "sku": "wh-6e98b525a81a5413",
+        "label": "100 мл",
+        "ml": 100,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Флакон",
+        "price": 3068,
+        "available": null
+      },
+      {
+        "sku": "wh-bc9d3b0c45ba0c83",
+        "label": "100 мл · тестер",
+        "ml": 100,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Тестер",
+        "price": 3068,
+        "available": null
+      },
+      {
+        "sku": "wh-47736a7f3525da55",
+        "label": "5 мл · отливант",
+        "ml": 5,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Отливант",
+        "price": 465,
+        "available": null
+      }
+    ],
+    "previewVolumes": [
+      "wh-6e98b525a81a5413",
+      "wh-bc9d3b0c45ba0c83"
+    ],
+    "seo": {
+      "title": "LATTAFA PERFUMES Khamrah",
+      "description": ""
+    }
+  },
+  {
+    "id": "warehouse-46ad20ea4e4b9e63",
+    "url": "/product/warehouse-46ad20ea4e4b9e63/",
+    "name": "Imagination",
+    "brand": "Louis Vuitton",
+    "brandId": "louis-vuitton",
+    "type": "Парфюмерная вода",
+    "gender": "men",
+    "notes": [
+      "Цитрон",
+      "Калабрийский бергамот",
+      "Сицилийский апельсин",
+      "Тунисский нероли",
+      "Нигерийский имбирь",
+      "Цейлонская корица",
+      "Китайский чёрный чай",
+      "Амброксан",
+      "Гваяковое дерево",
+      "Ладан"
+    ],
+    "flags": [],
+    "image": "/assets/images/fragrantica/67370.jpg",
+    "volumes": [
+      {
+        "sku": "wh-244abe2db98045ed",
+        "label": "200 мл",
+        "ml": 200,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Флакон",
+        "price": 63802,
+        "available": null
+      },
+      {
+        "sku": "wh-949e9745523c2c6e",
+        "label": "100 мл",
+        "ml": 100,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Флакон",
+        "price": 41653,
+        "available": null
+      },
+      {
+        "sku": "wh-86d69a9e1dbdedb2",
+        "label": "200 мл · тестер",
+        "ml": 200,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Тестер",
+        "price": 66545,
+        "available": null
+      },
+      {
+        "sku": "wh-ea219d9bf0cfbfd3",
+        "label": "100 мл · тестер",
+        "ml": 100,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Тестер",
+        "price": 42162,
+        "available": null
+      },
+      {
+        "sku": "wh-a448624da2bfc9e8",
+        "label": "5 мл · отливант",
+        "ml": 5,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Отливант",
+        "price": 1993,
+        "available": null
+      },
+      {
+        "sku": "wh-c0d43f37aee2a918",
+        "label": "2 мл · отливант",
+        "ml": 2,
+        "type": "Парфюмерная вода",
+        "featureLabel": "Отливант",
+        "price": 998,
+        "available": null
+      }
+    ],
+    "previewVolumes": [
+      "wh-244abe2db98045ed",
+      "wh-949e9745523c2c6e"
+    ],
+    "seo": {
+      "title": "LOUIS VUITTON Imagination",
+      "description": ""
+    }
+  }
+]
