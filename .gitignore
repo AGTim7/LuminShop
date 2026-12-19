@@ -19,8 +19,14 @@ prisma/generated/
 /.playwright-cli/
 /playwright-report/
 /test-results/
-/design-qa.md
 /docs/source-product-urls.txt
+
+# Keep only Markdown used for project maintenance and route tests
+*.md
+!AGENTS.md
+!/README.md
+!/docs/database-schema.md
+!/docs/public-pages.md
 
 # Local exports and temporary files
 *.dump
