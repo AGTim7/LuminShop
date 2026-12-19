@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "react-hot-toast";
 import { OrderSummary } from "@/shared/components/cart/order-summary";
 import { CartEmpty } from "./cart-empty";
 import { cartDetails } from "@/shared/lib/cart";
@@ -10,7 +11,10 @@ import { useShop } from "@/shared/store/shop";
 export function ClearCart() {
   const hasItems = useShop((state) => state.cart.length > 0);
   const clear = useShop((state) => state.clear);
-  return <button className="clear-cart" type="button" id="clear-cart" hidden={!hasItems} onClick={clear}>Очистить корзину</button>;
+  return <button className="clear-cart" type="button" id="clear-cart" hidden={!hasItems} onClick={() => {
+    clear();
+    toast.success("Корзина очищена", { id: "cart-remove" });
+  }}>Очистить корзину</button>;
 }
 
 export function CartContents() {
@@ -38,7 +42,10 @@ export function CartContents() {
             <span aria-live="polite">{quantity}</span>
             <button type="button" aria-label={"Увеличить количество " + product.name} disabled={quantity >= 10} onClick={() => setQuantity(sku, quantity + 1)}>+</button>
           </div>
-          <button type="button" className="remove-btn" onClick={() => setQuantity(sku, 0)}>Удалить</button>
+          <button type="button" className="remove-btn" onClick={() => {
+            setQuantity(sku, 0);
+            toast.success(product.name + " удалён из корзины", { id: "cart-remove" });
+          }}>Удалить</button>
         </div>
         <p className="cart-line-total">{money((offer.price ?? 0) * quantity)}</p>
       </article>)}

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ShopCount } from "./shop-count";
-import { ShopToast } from "./shop-toast";
 
 export function SiteFooter() {
   return (
@@ -55,7 +54,6 @@ export function SiteFooter() {
           <span>Кабинет</span>
         </Link>
       </nav>
-      <ShopToast />
     </>
   );
 }

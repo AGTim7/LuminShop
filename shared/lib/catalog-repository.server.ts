@@ -23,10 +23,12 @@ const productDetails = {
   },
 } satisfies Prisma.ProductInclude;
 
+const catalogPhotoPath = (slug: string) => "/api/catalog-photo/" + encodeURIComponent(slug) + "/";
+
 function storefrontProduct(product: Prisma.ProductGetPayload<{ include: typeof productDetails }>): Product {
   const bucket = catalogPhotoBucket();
   const archivePhoto = bucket && product.privateCatalogPhoto?.photoObject.bucket === bucket
-    ? "/api/catalog-photo/" + encodeURIComponent(product.slug) + "/"
+    ? catalogPhotoPath(product.slug)
     : undefined;
   const images = product.image.length ? product.image : archivePhoto ? [archivePhoto] : [];
   return {
@@ -90,6 +92,20 @@ function catalogPhotoFilter() {
   )` : hasPublicPhoto;
 }
 
+const catalogProductFilter = () => Prisma.sql`product.is_published AND ${catalogPhotoFilter()}`;
+const productHasVariants = Prisma.sql`EXISTS (
+  SELECT 1 FROM product_variants variant WHERE variant.product_id = product.id
+)`;
+
+export async function readCatalogBrands() {
+  return getPrisma().$queryRaw<{ slug: string; name: string; count: number }[]>`
+    SELECT brand.slug, brand.name, count(*)::int AS count
+    FROM products product JOIN brands brand ON brand.id = product.brand_id
+    WHERE ${catalogProductFilter()} AND ${productHasVariants}
+    GROUP BY brand.id
+  `;
+}
+
 export const readFeaturedProducts = cache(async (limit: number, flag?: string) => {
   await connection();
   if (!process.env.DATABASE_URL) {
@@ -119,9 +135,10 @@ export const readPublishedBrand = cache(async (slug: string) => {
 });
 
 type StorefrontSelection = {
-  terms: string[];
+  terms: string[][];
   audiences: string[];
-  brands: string[];
+  brand?: string;
+  brandSlug?: string;
   notes: string[];
   collection?: string;
   type?: string;
@@ -137,11 +154,42 @@ type StorefrontSelection = {
 
 const normalizedSql = (expression: Prisma.Sql) => Prisma.sql`replace(lower(btrim(${expression})), 'ё', 'е')`;
 
+function catalogSearchFilter(terms: string[][]) {
+  const names = normalizedSql(Prisma.sql`concat_ws(' ', product.name, brand.name)`);
+  const note = normalizedSql(Prisma.sql`n.name`);
+  return terms.map(alternatives => {
+    const nameMatches = alternatives.map(term => Prisma.sql`strpos(${names}, ${term}) > 0`);
+    const noteMatches = alternatives.map(term => Prisma.sql`strpos(${note}, ${term}) > 0`);
+    return Prisma.sql`(${Prisma.join(nameMatches, " OR ")} OR EXISTS (
+      SELECT 1 FROM product_notes pn JOIN notes n ON n.id = pn.note_id
+      WHERE pn.product_id = product.id AND (${Prisma.join(noteMatches, " OR ")})
+    ))`;
+  });
+}
+
+export async function readCatalogSuggestions(terms: string[][], limit: number) {
+  const search = Prisma.join(catalogSearchFilter(terms), " AND ");
+  const rows = await getPrisma().$queryRaw<{ id: string; name: string; brand: string; image: string | null }[]>`
+    SELECT product.slug AS id, product.name, brand.name AS brand, product.image[1] AS image
+    FROM products product JOIN brands brand ON brand.id = product.brand_id
+    WHERE ${catalogProductFilter()} AND ${search} AND ${productHasVariants}
+    ORDER BY product.sort_position, product.id
+    LIMIT ${limit}
+  `;
+  return rows.map(({ id, name, brand, image }) => ({
+    id, name, brand,
+    image: image ?? catalogPhotoPath(id),
+    url: "/product/" + encodeURIComponent(id) + "/",
+  }));
+}
+
 export async function readCatalogPage(selection: StorefrontSelection) {
   await connection();
-  const clauses = [Prisma.sql`product.is_published`, catalogPhotoFilter()];
+  const clauses = [catalogProductFilter(), ...catalogSearchFilter(selection.terms)];
   for (const audience of selection.audiences) clauses.push(Prisma.sql`product.audience = ${audience}`);
-  for (const brand of selection.brands) {
+  if (selection.brandSlug) clauses.push(Prisma.sql`brand.slug = ${selection.brandSlug}`);
+  if (selection.brand) {
+    const brand = selection.brand;
     clauses.push(Prisma.sql`(brand.slug = ${brand} OR ${normalizedSql(Prisma.sql`brand.name`)} = ${normalize(brand)})`);
   }
   for (const note of selection.notes) {
@@ -153,14 +201,6 @@ export async function readCatalogPage(selection: StorefrontSelection) {
   if (selection.collection) clauses.push(Prisma.sql`EXISTS (
     SELECT 1 FROM product_flags flag WHERE flag.product_id = product.id AND flag.flag = ${selection.collection}
   )`);
-  if (selection.terms.length) {
-    const text = normalizedSql(Prisma.sql`concat_ws(' ', product.name, brand.name, (
-      SELECT string_agg(n.name, ' ' ORDER BY pn.position)
-      FROM product_notes pn JOIN notes n ON n.id = pn.note_id WHERE pn.product_id = product.id
-    ))`);
-    for (const term of selection.terms) clauses.push(Prisma.sql`strpos(${text}, ${term}) > 0`);
-  }
-
   const offers = [Prisma.sql`variant.product_id = product.id`];
   if (selection.type) offers.push(Prisma.sql`variant.type_label = ${selection.type}`);
   if (selection.feature) offers.push(Prisma.sql`variant.format_label = ${selection.feature}`);

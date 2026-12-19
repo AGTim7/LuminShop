@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { toast } from "react-hot-toast";
 import { FavoriteProductButton } from "@/shared/components/catalog/favorite-product-button";
-import { showShopToast } from "@/shared/components/layout/shop-toast";
+import { showCartAdded } from "@/shared/components/layout/shop-toast";
 import { BagIcon } from "@/shared/components/ui/storefront-icons";
 import { money } from "@/shared/lib/format";
 import { useShop } from "@/shared/store/shop";
@@ -29,11 +30,11 @@ export function ProductOptions({ product }: { product: Product }) {
     if (!offer || !canAdd) return;
     const shop = useShop.getState();
     if (shop.cart.some(row => row.sku === offer.sku && row.quantity >= 10)) {
-      showShopToast("В примере можно выбрать до 10 единиц одного варианта.");
+      toast.error("Можно добавить до 10 единиц одного варианта.", { id: "cart-add" });
       return;
     }
     shop.add(product.id, offer.sku);
-    showShopToast(product.brand.toLocaleUpperCase("ru") + " " + product.name + " добавлен в корзину", true);
+    showCartAdded(product.brand + " " + product.name);
   }
 
   return <>

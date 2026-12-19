@@ -38,6 +38,30 @@ test("the homepage fills both perfume grids with photographed products", async (
   }
 });
 
+test("the brand directory counts visible catalog products and links to their brand pages", async () => {
+  const [directory, catalog] = await Promise.all([get("/brands/"), get("/catalog/")]);
+  assert.equal(directory.status, 200);
+  assert.equal(catalog.status, 200);
+  const $ = load(directory.html);
+  const number = value => Number(value.replace(/\D/g, ""));
+  const brands = $(".brand-entry > a").toArray().map(link => ({
+    path: $(link).attr("href"),
+    count: number($(link).find("small").text()),
+  }));
+  assert.ok(brands.length > 0);
+  assert.ok(brands.every(brand => brand.count > 0));
+  assert.equal(brands.reduce((sum, brand) => sum + brand.count, 0), number(load(catalog.html)("#result-count").text()));
+
+  const samples = new Set([brands[0], brands.at(-1), brands.find(brand => brand.path === "/lattafa-perfumes/")].filter(Boolean));
+  await Promise.all([...samples].map(async ({ path, count }) => {
+    const page = await get(path);
+    assert.equal(page.status, 200, path);
+    const $brand = load(page.html);
+    assert.ok($brand("#catalog-grid .product-card").length, path);
+    assert.equal(number($brand("#result-count").text()), count, path);
+  }));
+});
+
 test("encoded Cyrillic note paths resolve and show their products", async () => {
   const { status, html } = await get("/notes/" + encodeURIComponent("ваниль") + "/");
   assert.equal(status, 200);
@@ -113,6 +137,23 @@ test("product search returns matching pilot records and validates query length",
 
   const invalid = await fetch(new URL("/api/products/search/?query=" + "a".repeat(121), baseUrl));
   assert.equal(invalid.status, 400);
+});
+
+test("Russian spellings match products in suggestions and the catalog", async () => {
+  const cases = [["латтафа khamrah", "Lattafa Perfumes"]];
+  if (importedCatalog) cases.push(["шанель", "Chanel"], ["shanel", "Chanel"]);
+
+  for (const [query, brand] of cases) {
+    const suggestions = await get("/api/products/search/?" + new URLSearchParams({ query }));
+    assert.equal(suggestions.status, 200);
+    assert.ok(JSON.parse(suggestions.html).some(item => item.brand.toLowerCase() === brand.toLowerCase()));
+
+    const catalog = await get("/catalog/?" + new URLSearchParams({ q: query }));
+    assert.equal(catalog.status, 200);
+    const $ = load(catalog.html);
+    assert.ok($("#catalog-grid .product-brand").toArray()
+      .some(item => $(item).text().trim().toLowerCase() === brand.toLowerCase()));
+  }
 });
 
 test("the catalog and search hide imports without photos while direct access preserves retail prices", { skip: !importedCatalog }, async () => {

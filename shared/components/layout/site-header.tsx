@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { HeaderSearch } from "./header-search";
 import { ShopCount } from "./shop-count";
 import { useHeaderNavigation } from "./use-header-navigation";
 
@@ -27,15 +28,7 @@ export function SiteHeader() {
             <span className="header-wordmark">LUMIN</span>
           </Link>
           <div className="header-tools">
-            <form className="search-form" action="/catalog/" role="search">
-              <input type="search" name="q" aria-label="Поиск ароматов" placeholder="Аромат, бренд или нота" />
-              <button className="icon-btn" aria-label="Найти">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="10.5" cy="10.5" r="6.5" />
-                  <path d="m16 16 5 5" />
-                </svg>
-              </button>
-            </form>
+            <HeaderSearch />
             <Link className="icon-btn account-link" href="/account/" aria-label="Личный кабинет">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="8" r="4" />
@@ -55,15 +48,6 @@ export function SiteHeader() {
             </Link>
           </div>
         </div>
-        <form className="mobile-search" action="/catalog/" role="search">
-          <input name="q" type="search" placeholder="Аромат, бренд или нота" aria-label="Поиск по каталогу" />
-          <button className="icon-btn" aria-label="Искать">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="m16 16 5 5" />
-            </svg>
-          </button>
-        </form>
         <nav id="main-nav" className={open ? "nav wrap open" : "nav wrap"} aria-label="Главное меню" onClick={close}>
           <div className="nav-item"><Link href="/new/" aria-current={path === "/new/" ? "page" : undefined}>Новинки</Link></div>
           <div className="nav-item">
