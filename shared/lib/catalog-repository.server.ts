@@ -97,6 +97,15 @@ const productHasVariants = Prisma.sql`EXISTS (
   SELECT 1 FROM product_variants variant WHERE variant.product_id = product.id
 )`;
 
+export async function readCatalogStats() {
+  const [stats] = await getPrisma().$queryRaw<{ productCount: number; brandCount: number }[]>`
+    SELECT count(*)::int AS "productCount", count(DISTINCT product.brand_id)::int AS "brandCount"
+    FROM products product
+    WHERE ${catalogProductFilter()} AND ${productHasVariants}
+  `;
+  return stats;
+}
+
 export async function readCatalogBrands() {
   return getPrisma().$queryRaw<{ slug: string; name: string; count: number }[]>`
     SELECT brand.slug, brand.name, count(*)::int AS count
@@ -213,10 +222,6 @@ export async function readCatalogPage(selection: StorefrontSelection) {
   if (Number.isFinite(selection.upperPrice)) offers.push(Prisma.sql`variant.price_minor <= ${String(selection.upperPrice)}::numeric * 100`);
 
   const offerFilter = Prisma.join(offers, " AND ");
-  const sortByPrice = selection.sort === "price-asc" || selection.sort === "price-desc";
-  const matchingPrice = sortByPrice ? Prisma.sql`(
-    SELECT min(variant.price_minor) FROM product_variants variant WHERE ${offerFilter}
-  ) AS price,` : Prisma.empty;
   const newest = selection.sort === "new" ? Prisma.sql`EXISTS (
     SELECT 1 FROM product_flags flag WHERE flag.product_id = product.id AND flag.flag = 'new'
   ) AS newest,` : Prisma.empty;
@@ -228,17 +233,31 @@ export async function readCatalogPage(selection: StorefrontSelection) {
   ]);
   const sort = orders.get(selection.sort ?? "") ?? Prisma.empty;
   const offset = BigInt(selection.page - 1) * BigInt(selection.pageSize);
-  const [result] = await getPrisma().$queryRaw<{ total: number; ids: string[] }[]>`
+  const [result] = await getPrisma().$queryRaw<{ total: number; items: { slug: string; sku: string }[] }[]>`
     WITH matches AS (
-      SELECT ${matchingPrice} ${newest} product.id, product.slug, product.name, product.sort_position
+      SELECT ${newest} product.id, product.slug, product.name, product.sort_position, offer.price, offer.sku
       FROM products product JOIN brands brand ON brand.id = product.brand_id
+      JOIN LATERAL (
+        SELECT variant.sku, variant.price_minor AS price
+        FROM product_variants variant
+        WHERE ${offerFilter}
+        ORDER BY variant.price_minor DESC NULLS LAST, variant.position
+        LIMIT 1
+      ) offer ON true
       WHERE ${Prisma.join(clauses, " AND ")}
-        AND EXISTS (SELECT 1 FROM product_variants variant WHERE ${offerFilter})
     )
     SELECT count(*)::int AS total,
-      ARRAY(SELECT slug FROM matches ORDER BY ${sort} sort_position, id
-            LIMIT ${selection.pageSize} OFFSET ${offset}) AS ids
+      COALESCE((
+        SELECT json_agg(items) FROM (
+          SELECT slug, sku FROM matches ORDER BY ${sort} sort_position, id
+          LIMIT ${selection.pageSize} OFFSET ${offset}
+        ) items
+      ), '[]'::json) AS items
     FROM matches
   `;
-  return { products: await readOrderedProducts(result.ids), total: result.total };
+  return {
+    products: await readOrderedProducts(result.items.map(({ slug }) => slug)),
+    offerSkus: new Map(result.items.map(({ slug, sku }) => [slug, sku])),
+    total: result.total,
+  };
 }

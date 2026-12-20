@@ -10,9 +10,11 @@ import { money } from "@/shared/lib/format";
 import { useShop } from "@/shared/store/shop";
 import type { Product } from "@/types/models";
 
-export function ProductOptions({ product }: { product: Product }) {
-  const [selected, setSelected] = useState(() =>
-    product.volumes.findIndex(variant => variant.available !== false && Boolean(variant.price)));
+export function ProductOptions({ product, initialSku }: { product: Product; initialSku?: string }) {
+  const [selected, setSelected] = useState(() => {
+    const initial = product.volumes.findIndex(variant => variant.sku === initialSku);
+    return initial >= 0 ? initial : product.volumes.findIndex(variant => variant.available !== false && Boolean(variant.price));
+  });
   const offer = product.volumes[selected];
   const canAdd = Boolean(offer?.price) && offer?.available !== false;
 

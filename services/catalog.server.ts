@@ -1,9 +1,10 @@
 import { connection } from "next/server";
-import { readCatalogBrands, readCatalogPage, readCatalogSuggestions, readFeaturedProducts, readProduct, readProductsById, readPublishedBrand } from "@/shared/lib/catalog-repository.server";
+import { readCatalogBrands, readCatalogPage, readCatalogStats, readCatalogSuggestions, readFeaturedProducts, readProduct, readProductsById, readPublishedBrand } from "@/shared/lib/catalog-repository.server";
 import directory from "@/shared/data/public-directories.json";
 import { placeholderImage, testProducts } from "@/shared/data/products";
 import { firstParam, normalize } from "@/shared/lib/format";
 import { catalogSearchTerms, matchesCatalogSearch } from "@/shared/lib/catalog-search";
+import { highestPricedOffer } from "@/shared/lib/catalog-offers";
 import type { Audience, DirectoryEntry, Product, Query } from "@/types/models";
 
 const brandIndex = new Map(directory.brands.map(([slug, name]) => [slug, { slug, name }]));
@@ -24,15 +25,16 @@ export const catalog = {
   brand: async (slug: string) => bySlug(brandIndex, slug) ?? readPublishedBrand(slug),
   brands: async () => {
     await connection();
-    if (process.env.DATABASE_URL) return readCatalogBrands();
-
-    const counts = new Map<string, DirectoryEntry & { count: number }>();
-    for (const product of testProducts) {
-      if (!hasCatalogPhoto(product) || !product.volumes.length) continue;
-      const { brandId: slug, brand: name } = product;
-      counts.set(slug, { slug, name, count: (counts.get(slug)?.count ?? 0) + 1 });
-    }
-    return [...counts.values()];
+    return process.env.DATABASE_URL ? readCatalogBrands() : demoCatalogBrands();
+  },
+  stats: async () => {
+    await connection();
+    if (process.env.DATABASE_URL) return readCatalogStats();
+    const brands = demoCatalogBrands();
+    return {
+      productCount: brands.reduce((total, brand) => total + brand.count, 0),
+      brandCount: brands.length,
+    };
   },
   note: (slug: string) => bySlug(noteIndex, slug),
 };
@@ -47,6 +49,16 @@ export interface CatalogScope {
 function hasCatalogPhoto(product: Product) {
   const image = product.image.trim();
   return Boolean(image && image !== placeholderImage);
+}
+
+function demoCatalogBrands() {
+  const counts = new Map<string, DirectoryEntry & { count: number }>();
+  for (const product of testProducts) {
+    if (!hasCatalogPhoto(product) || !product.volumes.length) continue;
+    const { brandId: slug, brand: name } = product;
+    counts.set(slug, { slug, name, count: (counts.get(slug)?.count ?? 0) + 1 });
+  }
+  return [...counts.values()];
 }
 
 function photographedMatch(product: Product, terms: string[][]) {
@@ -95,22 +107,24 @@ export async function filterCatalog(query: Query, scope: CatalogScope = {}) {
     if (!selectedNotes.every((note) => product.notes.some((item) => normalize(item) === note))) return [];
     if (scope.collection && !product.flags.includes(scope.collection)) return [];
 
-    const offers = product.volumes.filter((offer) =>
+    const offer = highestPricedOffer(product.volumes.filter((offer) =>
       (!type || offer.type === type) &&
       (!volume || offer.ml === Number(volume)) &&
       (!feature || offer.featureLabel === feature) &&
       (offer.price === null ? !min && !max : offer.price >= lowerPrice && offer.price <= upperPrice),
-    );
-    return offers.length ? [{ product, price: Math.min(...offers.map((offer) => offer.price ?? Infinity)) }] : [];
+    ));
+    return offer ? [{ product, offer }] : [];
   });
 
-  if (sort === "price-asc") matches.sort((a, b) => a.price - b.price);
-  if (sort === "price-desc") matches.sort((a, b) => Number(a.price === Infinity) - Number(b.price === Infinity) || b.price - a.price);
+  if (sort === "price-asc") matches.sort((a, b) => (a.offer.price ?? Infinity) - (b.offer.price ?? Infinity));
+  if (sort === "price-desc") matches.sort((a, b) => (b.offer.price ?? -Infinity) - (a.offer.price ?? -Infinity));
   if (sort === "name") matches.sort((a, b) => a.product.name.localeCompare(b.product.name, "ru"));
   if (sort === "new") matches.sort((a, b) => Number(b.product.flags.includes("new")) - Number(a.product.flags.includes("new")));
 
+  const pageMatches = matches.slice((page - 1) * pageSize, page * pageSize);
   return {
-    products: matches.slice((page - 1) * pageSize, page * pageSize).map(({ product }) => product),
+    products: pageMatches.map(({ product }) => product),
+    offerSkus: new Map(pageMatches.map(({ product, offer }) => [product.id, offer.sku])),
     total: matches.length,
     page,
     pageCount: Math.ceil(matches.length / pageSize),

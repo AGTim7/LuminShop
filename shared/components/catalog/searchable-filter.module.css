@@ -1,0 +1,136 @@
+.trigger {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+}
+
+.trigger[data-popup-open] {
+  border-color: var(--burgundy);
+}
+
+.value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron,
+.check {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid var(--burgundy);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+
+.check {
+  width: 5px;
+  height: 9px;
+}
+
+.positioner {
+  z-index: 45;
+  width: var(--anchor-width);
+  max-width: var(--available-width);
+}
+
+.popup {
+  border: 1px solid var(--line);
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow: 0 8px 20px rgb(57 36 33 / 14%);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--burgundy);
+}
+
+.search svg {
+  width: 16px;
+  height: 16px;
+}
+
+.search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.search:focus-within {
+  border-bottom-color: var(--burgundy);
+}
+
+.search input:focus-visible {
+  outline: 0;
+}
+
+.list {
+  max-height: min(248px, calc(var(--available-height) - 44px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.option,
+.empty {
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.option {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.option[data-highlighted] {
+  background: color-mix(in srgb, var(--burgundy) 7%, var(--bone));
+}
+
+.option[data-selected] {
+  color: var(--burgundy);
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.empty:empty {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .trigger,
+  .search input {
+    font-size: 16px;
+  }
+
+  .option {
+    min-height: 44px;
+  }
+}

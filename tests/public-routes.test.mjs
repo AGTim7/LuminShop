@@ -38,10 +38,11 @@ test("the homepage fills both perfume grids with photographed products", async (
   }
 });
 
-test("the brand directory counts visible catalog products and links to their brand pages", async () => {
-  const [directory, catalog] = await Promise.all([get("/brands/"), get("/catalog/")]);
+test("the homepage and brand directory count visible catalog products", async () => {
+  const [directory, catalog, homepage] = await Promise.all([get("/brands/"), get("/catalog/"), get("/")]);
   assert.equal(directory.status, 200);
   assert.equal(catalog.status, 200);
+  assert.equal(homepage.status, 200);
   const $ = load(directory.html);
   const number = value => Number(value.replace(/\D/g, ""));
   const brands = $(".brand-entry > a").toArray().map(link => ({
@@ -50,7 +51,10 @@ test("the brand directory counts visible catalog products and links to their bra
   }));
   assert.ok(brands.length > 0);
   assert.ok(brands.every(brand => brand.count > 0));
-  assert.equal(brands.reduce((sum, brand) => sum + brand.count, 0), number(load(catalog.html)("#result-count").text()));
+  const total = number(load(catalog.html)("#result-count").text());
+  assert.equal(brands.reduce((sum, brand) => sum + brand.count, 0), total);
+  const $home = load(homepage.html);
+  assert.deepEqual($home(".home-about-facts dd").toArray().map(item => number($home(item).text())), [total, brands.length]);
 
   const samples = new Set([brands[0], brands.at(-1), brands.find(brand => brand.path === "/lattafa-perfumes/")].filter(Boolean));
   await Promise.all([...samples].map(async ({ path, count }) => {
@@ -79,7 +83,8 @@ test("unknown brand, note and product paths return a 404 and noindex", async () 
 
 test("the full demo catalog contains precisely three products with metadata", { skip: databaseCatalog }, async () => {
   const { html } = await get("/catalog/");
-  const ids = [...new Set(Array.from(html.matchAll(/href="\/product\/([^"]+)\/"/g), ([, id]) => id))];
+  const $ = load(html);
+  const ids = $("#catalog-grid [data-product-card]").toArray().map(card => $(card).attr("data-product-card"));
   assert.deepEqual(ids, ["warehouse-224d0e8482085173", "warehouse-4fc9b1627e61e307", "warehouse-46ad20ea4e4b9e63"]);
 
   for (const id of ids) {
@@ -87,6 +92,49 @@ test("the full demo catalog contains precisely three products with metadata", { 
     assert.equal(product.status, 200);
     assert.match(product.html, /<meta name="description" content="[^"]+"/u);
     assert.match(product.html, /<meta property="og:title" content="[^"]+"/u);
+  }
+});
+
+test("price filters show the highest matching SKU and select it on the product page", async () => {
+  const id = "warehouse-224d0e8482085173";
+  const lookup = await fetch(new URL("/api/products/lookup/", baseUrl), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify([id]),
+  });
+  assert.equal(lookup.status, 200);
+  const [product] = await lookup.json();
+  const priced = product.volumes.filter(offer => offer.price > 0);
+  const prices = [...new Set(priced.map(offer => offer.price))].sort((a, b) => b - a);
+  assert.ok(prices.length >= 2);
+
+  for (const [filters, price] of [
+    [{}, prices[0]],
+    [{ max: prices[0] + 1 }, prices[0]],
+    [{ max: prices[1] }, prices[1]],
+    [{ max: (prices[0] + prices[1]) / 2 }, prices[1]],
+  ]) {
+    const offer = priced.find(variant => variant.price === price);
+    const { status, html } = await get("/catalog/?" + new URLSearchParams({ q: "liquid brun", ...filters }));
+    assert.equal(status, 200);
+    const $ = load(html);
+    const card = $(`[data-product-card="${id}"]`);
+    const amount = new Intl.NumberFormat("ru-RU").format(price) + " ₽";
+    assert.equal(card.find(".card-offer").length, 1);
+    assert.equal(card.find(".card-offer span").text(), offer.label);
+    assert.equal(card.find(".card-offer strong").text(), amount);
+    const links = card.find(".product-visual a, .product-name a, .product-buy").toArray();
+    assert.equal(links.length, 3);
+    for (const link of links) {
+      assert.equal(new URL($(link).attr("href"), baseUrl).searchParams.get("sku"), offer.sku);
+    }
+
+    const detail = await get($(links[0]).attr("href"));
+    assert.equal(detail.status, 200);
+    const $detail = load(detail.html);
+    assert.equal($detail("#product-price").text(), amount);
+    assert.equal($detail("[data-volume][aria-pressed=true]").attr("data-volume"), String(product.volumes.indexOf(offer)));
+    assert.equal($detail("[data-volume]").length, product.volumes.length);
   }
 });
 
@@ -101,7 +149,7 @@ test("the seeded catalog links to 100 published products with database images an
     assert.match($("#result-count").text(), /100/);
     assert.equal($(".pagination [aria-current=page]").text(), String(page));
     for (const card of cards) {
-      const path = $(card).find(".product-name a").attr("href");
+      const path = new URL($(card).find(".product-name a").attr("href"), baseUrl).pathname;
       const name = $(card).find(".product-name").text();
       const image = $(card).find(".product-visual img").attr("src");
       assert.match(path, /^\/product\/[^/]+\/$/u);

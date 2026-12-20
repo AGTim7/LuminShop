@@ -1,7 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export function HomeContent({ featured, collections }: { featured: ReactNode; collections: ReactNode }) {
+const numberFormat = new Intl.NumberFormat("ru-RU");
+
+export function HomeContent({ featured, collections, stats }: {
+  featured: ReactNode;
+  collections: ReactNode;
+  stats: { productCount: number; brandCount: number };
+}) {
   return (
     <main id="main" data-page="home">
       <section className="hero">
@@ -114,11 +120,11 @@ export function HomeContent({ featured, collections }: { featured: ReactNode; co
             <dl className="home-about-facts">
               <div>
                 <dt>ароматов в каталоге</dt>
-                <dd>23 677</dd>
+                <dd>{numberFormat.format(stats.productCount)}</dd>
               </div>
               <div>
                 <dt>парфюмерных брендов</dt>
-                <dd>1 049</dd>
+                <dd>{numberFormat.format(stats.brandCount)}</dd>
               </div>
             </dl>
             <p>В каталоге представлен ассортимент Lumin. Наличие подтверждается перед заказом. Приём заказов готовится к запуску.</p>

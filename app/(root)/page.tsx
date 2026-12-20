@@ -9,10 +9,11 @@ export const metadata = storefrontMetadata("home");
 const productLimit = 6;
 
 export default async function Home() {
-  const [products, selective] = await Promise.all([
+  const [products, selective, stats] = await Promise.all([
     catalog.featured(productLimit),
     catalog.featured(productLimit, "selective"),
+    catalog.stats(),
   ]);
-  return <HomeContent featured={<ProductCards products={products} />}
+  return <HomeContent stats={stats} featured={<ProductCards products={products} />}
     collections={<HomeCollections products={products} selective={selective} limit={productLimit} />} />;
 }

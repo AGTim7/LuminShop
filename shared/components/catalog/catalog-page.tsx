@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { filterCatalog, type CatalogScope } from "@/services/catalog.server";
+import { catalog, filterCatalog, type CatalogScope } from "@/services/catalog.server";
 import type { Query } from "@/types/models";
 import { firstParam } from "@/shared/lib/format";
 import { Breadcrumbs } from "@/shared/components/layout/breadcrumbs";
@@ -24,7 +24,10 @@ function pageNumbers(current: number, last: number) {
 export async function CatalogPage({ title, path, query, scope }: {
   title: string; path: string; query: Query; scope?: CatalogScope;
 }) {
-  const { products, total, page, pageCount } = await filterCatalog(query, scope);
+  const [{ products, offerSkus, total, page, pageCount }, brands] = await Promise.all([
+    filterCatalog(query, scope),
+    catalog.brands(),
+  ]);
   const pageParams = new URLSearchParams();
   for (const [name, value] of Object.entries(query)) {
     const first = firstParam(value);
@@ -43,13 +46,13 @@ export async function CatalogPage({ title, path, query, scope }: {
       {perfumeTabs.some(([href]) => href === path) && <nav className="category-tabs" aria-label="Разделы Парфюмерия">
         {perfumeTabs.map(([href, label]) => <Link key={href} href={href} aria-current={href === path ? "page" : undefined}>{label}</Link>)}
       </nav>}
-      <CatalogLayout path={path} fields={<CatalogFields path={path} query={query} scope={scope} />}>
+      <CatalogLayout path={path} fields={<CatalogFields path={path} query={query} scope={scope} brands={brands} />}>
         <div className="catalog-products">
           <div className="catalog-toolbar">
             <span id="result-count" role="status">{`${numberFormat.format(total)} товаров`}</span>
             <CatalogSort value={firstParam(query.sort)} />
           </div>
-          <div className="product-grid" id="catalog-grid"><ProductCards products={products} /></div>
+          <div className="product-grid" id="catalog-grid"><ProductCards products={products} offerSkus={offerSkus} /></div>
           {!products.length && <div className="catalog-empty">
             <h2>Пока ничего не нашлось</h2>
             <p>Попробуйте другое название или уберите часть фильтров.</p>

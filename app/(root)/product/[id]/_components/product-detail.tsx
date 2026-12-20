@@ -14,7 +14,7 @@ function NoteTags({ notes }: { notes: string[] }) {
     href={"/perfume/?note=" + encodeURIComponent(note)} key={note + index}>{note}</Link>)}</div>;
 }
 
-export function ProductDetail({ product }: { product: Product }) {
+export function ProductDetail({ product, initialSku }: { product: Product; initialSku?: string }) {
   const brand = product.brand.toLocaleUpperCase("ru");
   const brandUrl = brandPath(product.brandId);
   const audience = product.gender ? audienceLabels[product.gender] : undefined;
@@ -41,7 +41,7 @@ export function ProductDetail({ product }: { product: Product }) {
             </p>}
           </div>
           <div className="product-intro"><p className="small muted">На фото — оригинальный флакон аромата. Отливант поставляется в отдельном атомайзере.</p></div>
-          <ProductOptions key={product.id} product={product} />
+          <ProductOptions key={product.id + ":" + (initialSku ?? "")} product={product} initialSku={initialSku} />
         </div>
       </section>
       <nav className="detail-tabs" aria-label="О товаре">
