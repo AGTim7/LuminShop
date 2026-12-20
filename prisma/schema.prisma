@@ -7,6 +7,23 @@ datasource db {
   provider = "postgresql"
 }
 
+model AdminSession {
+  tokenHash String   @id @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt], map: "admin_sessions_expires_idx")
+  @@map("admin_sessions")
+}
+
+model AdminLoginAttempt {
+  scope         String   @id
+  attempts      Int
+  resetAt       DateTime @map("reset_at") @db.Timestamptz(6)
+
+  @@index([resetAt], map: "admin_login_attempts_reset_idx")
+  @@map("admin_login_attempts")
+}
+
 model Brand {
   id       BigInt    @id @default(autoincrement())
   slug     String    @unique
@@ -163,6 +180,7 @@ model Order {
   status                   String      @default("requested")
   recipientName            String      @map("recipient_name")
   recipientPhone           String      @map("recipient_phone")
+  receiptEmail             String?     @map("receipt_email")
   pickupCity               String      @map("pickup_city")
   pickupAddress            String      @map("pickup_address")
   pickupCode               String?     @map("pickup_code")

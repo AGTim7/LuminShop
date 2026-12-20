@@ -1,0 +1,134 @@
+.activity {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr);
+  gap: 1rem;
+}
+
+.panelHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.panelHeading h2,
+.panelHeading p {
+  margin: 0;
+}
+
+.periodCount {
+  display: grid;
+  justify-items: end;
+}
+
+.periodCount strong {
+  font-size: 1.55rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: clamp(.2rem, 1vw, .65rem);
+  align-items: end;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track {
+  display: flex;
+  align-items: flex-end;
+  height: 8.5rem;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  border-radius: .3rem;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  min-height: .2rem;
+  background: var(--admin-accent, #7a3547);
+  border-radius: .3rem;
+}
+
+.day {
+  display: block;
+  margin-top: .45rem;
+  height: 1.2rem;
+  font-size: .69rem;
+  white-space: nowrap;
+}
+
+.chart li:last-child .day {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.chartEmpty {
+  display: grid;
+  place-items: center;
+  min-height: 9.6rem;
+  margin: 1.25rem 0 0;
+  padding: 1rem;
+  color: var(--admin-muted, #625962);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  border-radius: .5rem;
+  text-align: center;
+}
+
+.statusList {
+  margin: .7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.statusList li + li {
+  border-top: 1px solid var(--admin-border, #e6dfe2);
+}
+
+.statusList a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .6rem 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.statusList strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.amountHint {
+  display: block;
+}
+
+.ordersEmpty {
+  margin: 1rem 0 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .activity {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .chart li:nth-child(3n + 4) .day {
+    visibility: hidden;
+  }
+}

@@ -59,7 +59,7 @@ export function ProductOptions({ product, initialSku }: { product: Product; init
           disabled={!canAdd} onClick={addToCart}><BagIcon />В корзину</button>
         <FavoriteProductButton id={product.id} title={product.brand + " " + product.name} />
       </div>
-      <p className="small muted">Можно собрать корзину и пройти пример оформления. Настоящие заказы пока не принимаются.</p>
+      <p className="small muted">Условия оформления и получения указаны в корзине.</p>
       <div className="detail-facts"><Link href="/delivery/">Доставка</Link><Link href="/payment/">Оплата</Link><Link href="/return/">Возврат</Link></div>
     </div>
   </>;

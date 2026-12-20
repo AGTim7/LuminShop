@@ -136,18 +136,21 @@ body:has(main[data-page="home"]) .special-tile svg{width:15px;height:15px}
 
 /* Order request and CDEK pickup selection. */
 .checkout-form>h2:not(:first-child){margin-top:38px}
-.cdek-fields{margin-top:18px;margin-bottom:10px}
-.cdek-city-field{position:relative}
-.cdek-city-field label{display:block;font-size:15px}
-.cdek-city-options{position:absolute;z-index:12;top:100%;left:0;right:0;max-height:250px;overflow:auto;background:var(--bone);border:1px solid var(--line);box-shadow:0 12px 22px #2b1d151c}
-.cdek-city-options button{display:block;width:100%;padding:11px 13px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:14px}
-.cdek-city-options button:hover,.cdek-city-options button:focus-visible{background:#eee8e2}
-#cdek-point-select{max-width:100%;font-size:14px}
-#cdek-status{min-height:22px;margin-top:7px}
 .checkout-consent{display:flex;align-items:flex-start;gap:11px;margin-top:28px;font-size:13px;line-height:1.45;color:var(--muted)}
 .checkout-consent input{margin-top:3px;accent-color:var(--burgundy);flex-shrink:0}
 .checkout-consent a{text-decoration:underline;text-underline-offset:3px;color:var(--burgundy)}
 .checkout-feedback{margin-top:14px;color:var(--burgundy)}
+#checkout-layout{grid-template-areas:"details summary" "actions summary";row-gap:0}
+.checkout-details{grid-area:details;min-width:0}
+.checkout-sidebar{grid-area:summary;min-width:0;position:sticky;top:20px}
+.checkout-sidebar .summary-box{position:static}
+.checkout-receipt{margin:18px 0 0}
+.checkout-actions{grid-area:actions}
+@media(max-width:760px){
+  #checkout-layout{grid-template-areas:"details" "summary" "actions";row-gap:25px}
+  .checkout-sidebar{position:static}
+  .checkout-actions .checkout-submit{margin-top:0}
+}
 
 .product-details>.product-title,
 .product-details>.product-intro,

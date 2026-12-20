@@ -10,7 +10,7 @@ export function SiteHeader() {
   return (
     <>
       <a className="skip-link" href="#main">Перейти к содержимому</a>
-      <div className="demo-bar">Коллекция Lumin · наличие уточняется · заказы пока не принимаются</div>
+      <div className="demo-bar">Коллекция Lumin · наличие уточняется</div>
       <header ref={header} className={scrolled ? "masthead is-scrolled" : "masthead"}>
         <div className="wrap masthead-inner">
           <button className="icon-btn menu-toggle" type="button" aria-label={open ? "Закрыть меню" : "Открыть меню"} aria-expanded={open} aria-controls="main-nav" onClick={toggle}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>

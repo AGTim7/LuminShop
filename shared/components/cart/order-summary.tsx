@@ -15,6 +15,8 @@ export function OrderSummary({ units, subtotal, unknown, checkout = false, enabl
     <div className="summary-line summary-total"><span>{unknown ? "Известная сумма" : "Итого"}</span><span>{money(subtotal)}</span></div>
     {unknown && <p>Некоторые цены уточняются. Итоговая сумма пока не определена.</p>}
     {!checkout && <Link className="btn full" href="/checkout/" prefetch={false}>К оформлению</Link>}
-    <p>{enabled ? "Стоимость товаров без доставки. Оплата пока отключена." : "Стоимость товаров без доставки. Приём заявок и оплата пока отключены."}</p>
+    <p>{checkout && !enabled
+      ? "Стоимость товаров без доставки. Приём заявок и оплата пока отключены."
+      : "Стоимость товаров без доставки. Оплата пока отключена."}</p>
   </aside>;
 }

@@ -6,11 +6,16 @@ const checkoutSchema = z.object({
   requestId: z.uuid(),
   fullName: z.string().trim().min(2).max(120),
   phone: z.string().trim().max(24).regex(/^[+\d\s()-]+$/).refine(value => /^\d{10,15}$/.test(value.replace(/\D/g, ""))),
+  receiptEmail: z.string().trim().max(254).pipe(z.email()).optional(),
   pickupCity: z.string().trim().min(1).max(80),
   pickupAddress: z.string().trim().min(1).max(220),
-  pickupCode: z.string().trim().max(25),
+  pickupCode: z.string().trim().min(1).max(25),
   russianPickup: z.literal(true),
-  items: z.array(z.object({ sku: z.string().trim().min(1).max(120), quantity: z.number().int().min(1).max(10) })).min(1).max(100),
+  items: z.array(z.object({
+    sku: z.string().trim().min(1).max(120),
+    quantity: z.number().int().min(1).max(10),
+    expectedPriceMinor: z.number().int().positive(),
+  })).min(1).max(100),
 });
 
 export function ordersEnabled() {
@@ -20,21 +25,27 @@ export function ordersEnabled() {
 export async function submitOrder(input: unknown) {
   if (!ordersEnabled()) return { ok: false as const, error: "Приём заявок пока отключён." };
   const parsed = checkoutSchema.safeParse(input);
-  if (!parsed.success) return { ok: false as const, error: "Проверьте данные получателя, пункт выдачи и позиции корзины." };
+  if (!parsed.success) return { ok: false as const, error: "Проверьте данные получателя, почту для чека, пункт выдачи и позиции корзины." };
 
   const { requestId, items, ...recipient } = parsed.data;
-  const quantities = new Map<string, number>();
-  for (const { sku, quantity } of items) quantities.set(sku, (quantities.get(sku) ?? 0) + quantity);
-  if ([...quantities.values()].some(quantity => quantity > 10)) {
-    return { ok: false as const, error: "Можно выбрать до 10 единиц одного варианта." };
+  const requested = new Map<string, { quantity: number; expectedPriceMinor: number }>();
+  for (const { sku, quantity, expectedPriceMinor } of items) {
+    const previous = requested.get(sku);
+    const combined = (previous?.quantity ?? 0) + quantity;
+    if (combined > 10) return { ok: false as const, error: "Можно выбрать до 10 единиц одного варианта." };
+    if (previous && previous.expectedPriceMinor !== expectedPriceMinor) {
+      return { ok: false as const, error: "Для одного варианта указаны разные цены. Проверьте корзину." };
+    }
+    requested.set(sku, { quantity: combined, expectedPriceMinor });
   }
-  const lines = [...quantities.entries()].sort(([a], [b]) => a.localeCompare(b, "en"));
+  const lines = [...requested.entries()]
+    .map(([sku, { quantity }]) => [sku, quantity] as const)
+    .sort(([a], [b]) => a.localeCompare(b, "en"));
   const requestHash = createHash("sha256").update(JSON.stringify([recipient, lines])).digest("hex");
-  const prisma = getPrisma();
   const select = { id: true, requestHash: true } as const;
 
   try {
-    return await prisma.$transaction(async tx => {
+    return await getPrisma().$transaction(async tx => {
       // Serialize retries for the same key before looking up or creating an order.
       await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${requestId.toLowerCase()}::text, 0))`;
       const existing = await tx.order.findUnique({ where: { requestId }, select });
@@ -46,19 +57,30 @@ export async function submitOrder(input: unknown) {
 
       const variants = await tx.productVariant.findMany({
         where: {
-          sku: { in: [...quantities.keys()] },
+          sku: { in: [...requested.keys()] },
           priceMinor: { gt: 0 },
           availability: { not: "unavailable" },
           product: { isPublished: true },
         },
         include: { product: { include: { brand: true } } },
       });
-      if (variants.length !== lines.length) {
-        return { ok: false as const, error: "Цена или наличие одного из вариантов изменились. Проверьте корзину." };
+      const current = new Map(variants.map(variant => [variant.sku, variant]));
+      const unavailableSkus = [...requested.keys()].filter(sku => !current.has(sku));
+      const changedPrices = variants.flatMap(({ sku, priceMinor }) =>
+        priceMinor === BigInt(requested.get(sku)!.expectedPriceMinor)
+          ? []
+          : [{ sku, priceMinor: Number(priceMinor) }],
+      );
+      if (unavailableSkus.length || changedPrices.length) {
+        return {
+          ok: false as const,
+          error: "Состав или стоимость корзины изменились. Проверьте позиции перед отправкой.",
+          review: { unavailableSkus, changedPrices },
+        };
       }
       const snapshots = variants.map(variant => ({
         variantId: variant.id,
-        quantity: quantities.get(variant.sku)!,
+        quantity: requested.get(variant.sku)!.quantity,
         skuSnapshot: variant.sku,
         brandNameSnapshot: variant.product.brand.name,
         productNameSnapshot: variant.product.name,
@@ -69,8 +91,9 @@ export async function submitOrder(input: unknown) {
       const order = await tx.order.create({
         data: {
           requestId, requestHash, recipientName: recipient.fullName, recipientPhone: recipient.phone,
+          receiptEmail: recipient.receiptEmail ?? null,
           pickupCity: recipient.pickupCity, pickupAddress: recipient.pickupAddress,
-          pickupCode: recipient.pickupCode || null, itemsSubtotalMinor: subtotal,
+          pickupCode: recipient.pickupCode, itemsSubtotalMinor: subtotal,
           items: { createMany: { data: snapshots } },
         },
         select,
