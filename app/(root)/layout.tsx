@@ -1,8 +1,14 @@
-import { ShopHydration } from "@/shared/components/layout/shop-hydration";
-import { ShopToaster } from "@/shared/components/layout/shop-toast";
-import { SiteHeader } from "@/shared/components/layout/site-header";
+import { ShopHydration, ShopToaster, SiteHeader } from "@/shared/components/layout/client";
 import { SiteFooter } from "@/shared/components/layout/site-footer";
 
 export default function ShopLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <><SiteHeader />{children}<SiteFooter /><ShopHydration /><ShopToaster /></>;
+  return (
+    <>
+      <SiteHeader />
+      {children}
+      <SiteFooter />
+      <ShopHydration />
+      <ShopToaster />
+    </>
+  );
 }

@@ -1,12 +1,16 @@
 import Link from "next/link";
-import { ShopCount } from "./shop-count";
+import { ShopCount } from "@/shared/components/layout/client";
 
 export function SiteFooter() {
   return (
     <>
       <footer className="footer">
         <div className="wrap footer-grid">
-          <div className="footer-brand"><Link className="brandmark" href="/">Lumin</Link></div>
+          <div className="footer-brand">
+            <Link className="brandmark" href="/">
+              Lumin
+            </Link>
+          </div>
           <div className="footer-links">
             <h2 className="eyebrow">Каталог</h2>
             <Link href="/perfume/">Парфюмерия</Link>
@@ -35,7 +39,9 @@ export function SiteFooter() {
           <span>Каталог</span>
         </Link>
         <Link href="/favorites/">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
+          </svg>
           <span>Избранное</span>
         </Link>
         <Link href="/cart/">

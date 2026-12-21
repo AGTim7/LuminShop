@@ -1,6 +1,5 @@
 import { getPrisma } from "@/prisma/prisma-client";
-import { requireAdmin } from "@/shared/lib/admin-auth.server";
-import { ordersEnabled } from "@/shared/lib/create-order.server";
+import { ordersEnabled, requireAdmin } from "@/shared/lib/server";
 
 type DailyOrderCount = { day: string; count: number };
 
@@ -11,29 +10,30 @@ export async function readAdminDashboard() {
   const prisma = getPrisma();
   const statusesQuery = prisma.order.groupBy({ by: ["status"], _count: { _all: true } });
   const productsQuery = prisma.product.groupBy({ by: ["isPublished"], _count: { _all: true } });
-  const [statuses, products, withoutPrice, recentOrders, dailyOrders] = await prisma.$transaction([
-    statusesQuery,
-    productsQuery,
-    prisma.productVariant.count({
-      where: {
-        product: { isPublished: true },
-        availability: { not: "unavailable" },
-        OR: [{ priceMinor: null }, { priceMinor: { lte: 0 } }],
-      },
-    }),
-    prisma.order.findMany({
-      take: 8,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: {
-        id: true,
-        status: true,
-        createdAt: true,
-        pickupCity: true,
-        itemsSubtotalMinor: true,
-        totalMinor: true,
-      },
-    }),
-    prisma.$queryRaw<DailyOrderCount[]>`
+  const [statuses, products, withoutPrice, recentOrders, dailyOrders] = await prisma.$transaction(
+    [
+      statusesQuery,
+      productsQuery,
+      prisma.productVariant.count({
+        where: {
+          product: { isPublished: true },
+          availability: { not: "unavailable" },
+          OR: [{ priceMinor: null }, { priceMinor: { lte: 0 } }],
+        },
+      }),
+      prisma.order.findMany({
+        take: 8,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        select: {
+          id: true,
+          status: true,
+          createdAt: true,
+          pickupCity: true,
+          itemsSubtotalMinor: true,
+          totalMinor: true,
+        },
+      }),
+      prisma.$queryRaw<DailyOrderCount[]>`
       WITH bounds AS (
         SELECT (now() AT TIME ZONE 'Europe/Moscow')::date AS today
       ),
@@ -51,13 +51,15 @@ export async function readAdminDashboard() {
       LEFT JOIN orders_by_day ON orders_by_day.day = bounds.today - offsets.days
       ORDER BY day
     `,
-  ], { isolationLevel: "RepeatableRead" });
+    ],
+    { isolationLevel: "RepeatableRead" },
+  );
 
   const byStatus = new Map(statuses.map(({ status, _count }) => [status, _count._all]));
   return {
     byStatus,
-    publishedProducts: products.find(product => product.isPublished)?._count._all ?? 0,
-    drafts: products.find(product => !product.isPublished)?._count._all ?? 0,
+    publishedProducts: products.find((product) => product.isPublished)?._count._all ?? 0,
+    drafts: products.find((product) => !product.isPublished)?._count._all ?? 0,
     withoutPrice,
     recentOrders,
     dailyOrders,

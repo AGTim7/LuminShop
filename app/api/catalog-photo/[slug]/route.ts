@@ -1,5 +1,5 @@
-import { findPublishedCatalogPhoto } from "@/services/catalog-photos.server";
-import { fetchCatalogPhoto } from "@/shared/lib/catalog-photo-storage.server";
+import { findPublishedCatalogPhoto } from "@/services";
+import { fetchCatalogPhoto } from "@/shared/lib/server";
 
 function placeholder() {
   return new Response(null, {
@@ -21,10 +21,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
 
     const etag = '"' + photo.sha256 + '"';
     const cacheHeaders = { "Cache-Control": "public, max-age=3600, s-maxage=86400", ETag: etag };
-    if (request.headers.get("if-none-match")?.split(",").some(tag => {
-      const value = tag.trim().replace(/^W\//, "");
-      return value === etag || value === "*";
-    })) {
+    if (
+      request.headers
+        .get("if-none-match")
+        ?.split(",")
+        .some((tag) => {
+          const value = tag.trim().replace(/^W\//, "");
+          return value === etag || value === "*";
+        })
+    ) {
       return new Response(null, { status: 304, headers: cacheHeaders });
     }
 
@@ -40,7 +45,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
       });
     }
   } catch (error) {
-    console.error("Catalog photo request failed", error instanceof Error ? error.name : "UnknownError");
+    console.error(
+      "Catalog photo request failed",
+      error instanceof Error ? error.name : "UnknownError",
+    );
   }
   return placeholder();
 }

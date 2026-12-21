@@ -39,3 +39,9 @@ export interface DirectoryEntry {
 }
 
 export type Query = Record<string, string | string[] | undefined>;
+
+export interface OrderTotals {
+  units: number;
+  subtotal: number;
+  unknown: boolean;
+}

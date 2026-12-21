@@ -3,3 +3,14 @@
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 @import "./styles/storefront.css";
 @import "./styles/header-search.css";
+
+@theme inline {
+  --color-shop-surface: var(--bone);
+  --color-shop-ink: var(--ink);
+  --color-shop-accent: var(--burgundy);
+  --color-shop-muted: var(--muted);
+}
+
+@utility admin-inline-field {
+  @apply tw:flex tw:items-center tw:gap-2;
+}

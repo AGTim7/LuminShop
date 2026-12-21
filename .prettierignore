@@ -1,0 +1,9 @@
+.next/
+.npm-cache/
+.playwright/
+coverage/
+prisma/generated/
+public/
+app/styles/storefront.css
+shared/data/reference-products.json
+package-lock.json

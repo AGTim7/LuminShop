@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import entries from "@/shared/data/storefront-metadata.json";
+import { storefrontMetadataEntries } from "@/shared/data";
 
-export function storefrontMetadata(key: keyof typeof entries): Metadata {
-  const { title, description } = entries[key];
+export function storefrontMetadata(key: keyof typeof storefrontMetadataEntries): Metadata {
+  const { title, description } = storefrontMetadataEntries[key];
   return { title: title + " — Lumin", description };
 }

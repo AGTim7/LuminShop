@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { storefrontMetadata } from "@/shared/lib/storefront-metadata";
+import { storefrontMetadata } from "@/shared/lib";
 
 export const metadata = storefrontMetadata("account");
 
@@ -29,7 +29,10 @@ export default function Page() {
               <p>Дома, чей почерк вам близок.</p>
             </Link>
           </div>
-          <p>Ваш выбор сохраняется в этом браузере. Регистрация, история настоящих заказов и синхронизация появятся после запуска магазина.</p>
+          <p>
+            Ваш выбор сохраняется в этом браузере. Регистрация, история настоящих заказов и
+            синхронизация появятся после запуска магазина.
+          </p>
         </article>
       </div>
     </main>

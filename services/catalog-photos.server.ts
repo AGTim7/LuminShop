@@ -1,5 +1,5 @@
 import { getPrisma } from "@/prisma/prisma-client";
-import { catalogPhotoBucket } from "@/shared/lib/catalog-photo-storage.server";
+import { catalogPhotoBucket } from "@/shared/lib/server";
 
 export async function findPublishedCatalogPhoto(slug: string) {
   const bucket = catalogPhotoBucket();

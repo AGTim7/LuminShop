@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { storefrontMetadata } from "@/shared/lib/storefront-metadata";
+import { storefrontMetadata } from "@/shared/lib";
 
 export const metadata = storefrontMetadata("promotions");
 
@@ -41,7 +41,9 @@ export default function Page() {
               <span>Смотреть</span>
             </Link>
           </div>
-          <p className="small muted">Акции Lumin ещё не запущены. Специальные предложения будут опубликованы отдельно.</p>
+          <p className="small muted">
+            Акции Lumin ещё не запущены. Специальные предложения будут опубликованы отдельно.
+          </p>
         </article>
       </div>
     </main>

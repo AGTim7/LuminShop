@@ -14,8 +14,6 @@
   overscroll-behavior: contain;
   border: 0;
   border-bottom: 2px solid var(--burgundy);
-  background: var(--bone);
-  color: var(--ink);
 }
 
 .header-search-dialog::backdrop {

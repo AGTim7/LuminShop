@@ -2,16 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/shared/lib/admin-auth.server";
-import {
-  createAdminProduct,
-  readCatalogId,
-  saveAdminProduct,
-  saveAdminVariant,
-  type CatalogFormState,
-} from "@/services/admin-catalog.server";
+import type { CatalogFormState } from "@/types";
+import { requireAdmin } from "@/shared/lib/server";
+import { createAdminProduct, readCatalogId, saveAdminProduct, saveAdminVariant } from "@/services";
 
-export async function createCatalogProduct(_: CatalogFormState, data: FormData): Promise<CatalogFormState> {
+export async function createCatalogProduct(
+  _: CatalogFormState,
+  data: FormData,
+): Promise<CatalogFormState> {
   const result = await createAdminProduct(data);
   if (!("id" in result)) return result;
   revalidatePath("/admin/catalog/");
