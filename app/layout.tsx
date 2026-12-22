@@ -8,11 +8,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#6e1f2a" };
+export const viewport: Viewport = { themeColor: "#102328" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ru">
-    <head><link rel="preload" href="/assets/fonts/literata-variable.ttf" as="font" type="font/ttf" crossOrigin="anonymous" /></head>
-    <body>{children}</body>
-  </html>;
+  return (
+    <html lang="ru">
+      <body>{children}</body>
+    </html>
+  );
 }

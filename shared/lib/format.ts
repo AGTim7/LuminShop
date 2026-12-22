@@ -1,4 +1,12 @@
 const numberFormatter = new Intl.NumberFormat("ru-RU");
+const russianPlurals = new Intl.PluralRules("ru-RU");
+
+export function formatProductCount(count: number) {
+  const form = russianPlurals.select(count);
+  const noun = form === "one" ? "товар" : form === "few" ? "товара" : "товаров";
+  return formatNumber(count) + " " + noun;
+}
+
 const russianCollator = new Intl.Collator("ru", { numeric: true, sensitivity: "base" });
 const moscowDates = {
   short: new Intl.DateTimeFormat("ru-RU", {

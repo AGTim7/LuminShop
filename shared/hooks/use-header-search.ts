@@ -59,7 +59,13 @@ export function useHeaderSearch() {
   }
 
   function handleKeys(event: KeyboardEvent<HTMLDialogElement>) {
-    if (!showResults || event.nativeEvent.isComposing) return;
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeSearch();
+      return;
+    }
+    if (!showResults) return;
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const links = Array.from(panel.current?.querySelectorAll<HTMLAnchorElement>("a[href]") ?? []);
     const index = links.findIndex((link) => link === event.target);

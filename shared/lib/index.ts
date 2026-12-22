@@ -7,6 +7,7 @@ export {
   firstParam,
   formatMoscowDate,
   formatNumber,
+  formatProductCount,
   money,
   normalize,
   notePath,

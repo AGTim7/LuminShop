@@ -1,3 +1,4 @@
+export { useCampaignGallery } from "./use-campaign-gallery";
 export { useAdminTheme } from "./use-admin-theme";
 export { useBrandDirectory } from "./use-brand-directory";
 export { useCartProducts } from "./use-cart-products";

@@ -1,4 +1,4 @@
-import { formatNumber, firstParam } from "@/shared/lib";
+import { formatProductCount, firstParam } from "@/shared/lib";
 import { Fragment } from "react";
 import Link from "next/link";
 import { catalog, filterCatalog } from "@/services";
@@ -54,9 +54,7 @@ export async function CatalogPage({
         <Breadcrumbs current={title} />
         <div className="page-head">
           <div>
-            <p className="eyebrow">Lumin · Коллекция</p>
             <h1>{title}</h1>
-            <p>Парфюмерия из ассортимента Lumin. Выбирайте бренд, концентрацию и объём.</p>
           </div>
         </div>
         {perfumeTabs.some(([href]) => href === path) && (
@@ -74,7 +72,9 @@ export async function CatalogPage({
         >
           <div className="catalog-products">
             <div className="catalog-toolbar">
-              <span id="result-count" role="status">{`${formatNumber(total)} товаров`}</span>
+              <span id="result-count" role="status">
+                {formatProductCount(total)}
+              </span>
               <CatalogSort value={firstParam(query.sort)} />
             </div>
             <div className="product-grid" id="catalog-grid">

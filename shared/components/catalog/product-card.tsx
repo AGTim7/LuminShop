@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { FavoriteProductButton } from "@/shared/components/catalog/client";
 import { highestPricedOffer, money } from "@/shared/lib";
 import type { Product } from "@/types";
@@ -51,7 +52,8 @@ export function ProductCards({
                 )}
               </div>
               <a href={href} className="product-buy" aria-label={`Купить ${title}`}>
-                Купить
+                <ArrowUpRight aria-hidden="true" />
+                <span className="sr-only">Купить</span>
               </a>
             </div>
           </article>

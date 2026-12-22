@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { normalize } from "@/shared/lib";
+import { formatProductCount, normalize } from "@/shared/lib";
 import { SearchIcon } from "@/shared/components/ui/storefront-icons";
 
 export function SearchableDirectory({
@@ -37,7 +37,7 @@ export function SearchableDirectory({
             prefetch={false}
           >
             <h2>{entry.name}</h2>
-            <span>{entry.count}</span>
+            <span>{formatProductCount(Number(entry.count.replace(/\D/g, "")))}</span>
           </Link>
         ))}
       </div>

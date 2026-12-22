@@ -11,7 +11,6 @@ export default function CartPage() {
         <Breadcrumbs current="Корзина" />
         <div className="page-head">
           <div>
-            <p className="eyebrow">Ваш выбор</p>
             <h1>Корзина</h1>
           </div>
           <ClearCart />

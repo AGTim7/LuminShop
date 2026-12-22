@@ -15,7 +15,6 @@ export default async function CheckoutPage() {
         <Breadcrumbs current="Оформление заказа" items={[{ href: "/cart/", label: "Корзина" }]} />
         <div className="page-head">
           <div>
-            <p className="eyebrow">Последний шаг</p>
             <h1>Оформление заказа</h1>
             <p>
               {enabled
