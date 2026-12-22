@@ -62,7 +62,7 @@
   font-size: 11px;
   letter-spacing: 0;
   text-transform: none;
-  color: #455452;
+  color: var(--muted);
   top: 19px;
   left: 18px;
   gap: 6px;
@@ -81,7 +81,7 @@
   color: var(--ink);
 }
 .store .favorite[aria-pressed="true"] svg {
-  fill: currentColor;
+  fill: var(--burgundy);
 }
 .store .favorite:hover svg {
   transform: scale(1.12);
@@ -133,7 +133,7 @@
   min-height: 36px;
   padding: 0;
   background: none;
-  color: var(--ink);
+  color: var(--burgundy);
   border: 1px solid var(--line);
   border-radius: 50%;
   transition:
@@ -146,9 +146,9 @@
   height: 18px;
 }
 .store .product-card:is(:hover, :focus-within) .product-buy {
-  background: var(--ink);
+  background: var(--burgundy);
   color: var(--bone);
-  border-color: var(--ink);
+  border-color: var(--burgundy);
 }
 .store .product-visual > a:focus-visible {
   outline-offset: -3px;
@@ -169,7 +169,7 @@
 .portrait-links {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: #0b1417;
+  background: var(--wine-shadow);
 }
 .portrait {
   position: relative;
@@ -204,7 +204,7 @@
   background-position: 100% center;
 }
 .portrait::after {
-  background: linear-gradient(transparent 46%, #0009);
+  background: linear-gradient(transparent 46%, rgb(38 4 12 / 68%));
 }
 .portrait:hover::before {
   transform: scale(1.08);
@@ -478,7 +478,7 @@ body:has(.product-viewer[open]) {
 }
 .store .product-details .eyebrow {
   display: block;
-  color: var(--muted);
+  color: var(--burgundy);
 }
 .store .product-details h1 {
   font-size: clamp(48px, 5.6vw, 100px);
@@ -507,9 +507,9 @@ body:has(.product-viewer[open]) {
   padding: 11px 20px;
 }
 .store .volume-options button[aria-pressed="true"] {
-  color: var(--ink);
-  background: var(--canvas);
-  border-color: var(--ink);
+  color: var(--burgundy);
+  background: var(--rose);
+  border-color: var(--burgundy);
 }
 .store .volume-options button small {
   color: var(--muted);
@@ -554,7 +554,7 @@ body:has(.product-viewer[open]) {
   padding: 8px 15px;
 }
 .store .note-tag:hover {
-  background: var(--ink);
+  background: var(--burgundy);
   color: white;
 }
 .store .detail-tabs a {

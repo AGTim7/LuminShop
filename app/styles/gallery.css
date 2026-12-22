@@ -3,8 +3,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #081f29;
-  color: #fff;
+  background: var(--wine-shadow);
+  color: var(--bone);
   margin-top: calc(-1 * var(--header-size));
   height: max(660px, 100svh, 47vw);
   display: grid;
@@ -40,10 +40,17 @@
   content: "";
   z-index: 2;
   background:
-    linear-gradient(180deg, #0004, transparent 22%, transparent 73%, #0007),
-    linear-gradient(90deg, #03101442, transparent 66%);
+    linear-gradient(
+      180deg,
+      rgb(29 3 10 / 48%),
+      transparent 22%,
+      transparent 73%,
+      rgb(25 3 8 / 52%)
+    ),
+    linear-gradient(90deg, rgb(49 6 16 / 32%), transparent 60%);
 }
 .campaign-frame {
+  background: radial-gradient(ellipse at 18% 44%, var(--burgundy), var(--wine-shadow) 80%);
   opacity: 0;
   transition: opacity 0.85s var(--out) 0.45s;
   overflow: hidden;
@@ -64,7 +71,7 @@
   object-position: 67% 0;
   mask-image:
     linear-gradient(to bottom, transparent, black 10%),
-    linear-gradient(to right, transparent, black 35%);
+    linear-gradient(to right, transparent 4%, rgb(0 0 0 / 15%) 26%, black 65%);
   mask-composite: intersect;
   transform: scale(1.09);
   transition: transform 1.4s var(--out);
@@ -92,6 +99,7 @@
   pointer-events: none;
 }
 .campaign-brand {
+  color: var(--champagne);
   display: flex;
   align-items: center;
   gap: 20px;
@@ -153,15 +161,15 @@
 .campaign-link {
   margin-top: 38px;
   gap: 36px;
-  color: var(--ink);
+  color: var(--burgundy);
   background: var(--bone);
   pointer-events: auto;
   min-height: 58px;
   padding-inline: 28px 22px;
 }
 .campaign-link:hover {
-  background: #fff;
-  color: var(--ink);
+  background: var(--champagne);
+  color: var(--burgundy);
   transform: translateY(-3px);
 }
 .campaign-link:hover svg {
@@ -213,7 +221,7 @@
 .campaign-index i {
   display: block;
   height: 100%;
-  background: white;
+  background: var(--champagne);
   transition: transform 0.75s var(--out);
 }
 .campaign-index > span:last-child {
@@ -254,7 +262,7 @@
   opacity: 1;
 }
 .campaign-picker button[aria-pressed="true"] {
-  border-color: white;
+  border-color: var(--champagne);
   opacity: 1;
 }
 .campaign-picker img {
@@ -354,7 +362,7 @@
     --inset: var(--gutter);
   }
   .campaign-art {
-    background: #071115;
+    background: var(--wine-shadow);
   }
   .campaign-frame img {
     top: 48px;
@@ -364,7 +372,14 @@
     mask-image: linear-gradient(transparent, black 10%, black 78%, transparent);
   }
   .campaign-art::after {
-    background: linear-gradient(180deg, #0007, transparent 20%, transparent 40%, #0003 55%, #0006);
+    background: linear-gradient(
+      180deg,
+      rgb(30 3 12 / 55%),
+      transparent 18%,
+      transparent 44%,
+      rgb(51 4 14 / 20%) 58%,
+      rgb(33 3 10 / 42%)
+    );
   }
   .campaign-content {
     padding: 0 var(--gutter) 106px;

@@ -32,13 +32,15 @@ html:has(.store) {
 }
 body:has(.store) {
   padding: 0;
-  --bone: #faf9f6;
-  --ink: #14272a;
-  --muted: #626967;
-  --line: #d8d9d4;
-  --burgundy: #183d41;
-  --dark: #0b2327;
-  --canvas: #efefeb;
+  /* The original Lumin burgundy and its hover shade come from storefront.css. */
+  --bone: #faf7f2;
+  --ink: #321f22;
+  --muted: #715e5c;
+  --line: #dfd3ca;
+  --canvas: #f1ebe4;
+  --rose: #f2e3e1;
+  --champagne: #efd1a0;
+  --wine-shadow: #340d17;
   --font-site: Manrope, Arial, sans-serif;
   --display: "Cormorant Garamond", "Times New Roman", serif;
   --gutter: clamp(22px, 4.4vw, 112px);
@@ -49,12 +51,25 @@ body:has(.store) {
   -webkit-font-smoothing: antialiased;
 }
 .store ::selection {
-  background: #aacecc;
-  color: #102328;
+  background: var(--burgundy);
+  color: var(--bone);
 }
 .store :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
+}
+.store
+  :is(
+    .page-head h1,
+    .store-heading h2,
+    .product-details h1,
+    .content-page h1,
+    .summary-box h2,
+    .text-link,
+    .menu-head,
+    .menu-sheet [aria-current]
+  ) {
+  color: var(--burgundy);
 }
 .store .wrap {
   width: min(calc(100% - var(--gutter) * 2), 1620px);
@@ -103,7 +118,8 @@ body:has(.store) {
   transform: translateY(-2px);
 }
 .store .btn.outline:hover {
-  background: var(--canvas);
+  color: var(--dark);
+  background: var(--rose);
 }
 .store .text-link {
   display: inline-flex;
@@ -150,8 +166,8 @@ body:has(.store) {
   height: 22px;
 }
 .store .circle-control:hover {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--burgundy);
+  border-color: var(--burgundy);
   color: var(--bone);
 }
 .store .circle-control:active {
@@ -161,7 +177,7 @@ body:has(.store) {
   position: sticky;
   inset: 0 0 auto;
   z-index: 20;
-  color: var(--ink);
+  color: var(--burgundy);
   height: var(--header-size);
   background: var(--bone);
   border-bottom: 1px solid var(--line);
@@ -172,7 +188,7 @@ body:has(.store) {
 }
 .store-header[data-clear="true"] {
   background: transparent;
-  color: #fff;
+  color: var(--bone);
   border-color: #ffffff45;
 }
 .store-header-inner {
@@ -265,8 +281,8 @@ body:has(.store) {
   height: 17px;
 }
 .store-header[data-clear="true"] .count {
-  background: #fff;
-  color: var(--ink);
+  background: var(--champagne);
+  color: var(--dark);
 }
 .store-menu,
 .store .header-search-dialog {
@@ -287,7 +303,7 @@ body:has(.store-menu[open]) {
   overflow: hidden;
 }
 .store dialog::backdrop {
-  background: rgb(8 20 24 / 50%);
+  background: rgb(42 14 20 / 46%);
   backdrop-filter: blur(8px);
 }
 .store-menu[open] {
@@ -370,7 +386,7 @@ body:has(.store-menu[open]) {
   text-underline-offset: 5px;
 }
 .store-footer {
-  background: #102328;
+  background: linear-gradient(110deg, var(--burgundy), var(--dark));
   color: var(--bone);
   padding-top: clamp(50px, 6vw, 104px);
 }
@@ -397,21 +413,21 @@ body:has(.store-menu[open]) {
   color: white;
 }
 .store-footer h2 {
-  color: #abc0c1;
+  color: var(--champagne);
   margin-bottom: 12px;
 }
 .store-footer .circle-control:hover,
 .campaign .circle-control:hover {
-  background: white;
-  color: var(--ink);
-  border-color: white;
+  background: var(--bone);
+  color: var(--burgundy);
+  border-color: var(--bone);
 }
 .store-legal {
   padding-block: 24px;
   border-top: 1px solid #ffffff36;
   display: flex;
   justify-content: space-between;
-  color: #c0cccd;
+  color: #ecd6cf;
   font-size: 12px;
 }
 @media (max-width: 980px) {

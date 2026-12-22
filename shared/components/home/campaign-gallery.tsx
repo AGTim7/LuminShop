@@ -34,13 +34,8 @@ export function CampaignGallery({ slides }: { slides: Campaign[] }) {
       }}
     >
       <div className="campaign-art" aria-hidden="true">
-        {slides.map(({ id, image, color }, index) => (
-          <div
-            key={id}
-            className="campaign-frame"
-            data-current={active === index}
-            style={{ backgroundColor: color }}
-          >
+        {slides.map(({ id, image }, index) => (
+          <div key={id} className="campaign-frame" data-current={active === index}>
             <Image
               src={image}
               alt=""
