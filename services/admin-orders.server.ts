@@ -1,3 +1,4 @@
+import { adminPhotoSelect } from "./admin-catalog.server";
 import { minorUnitsPerRuble } from "@/shared/config";
 import { formatNumber } from "@/shared/lib";
 import { getPrisma } from "@/prisma/prisma-client";
@@ -95,6 +96,8 @@ export async function getAdminOrder(value: string) {
       items: {
         orderBy: { skuSnapshot: "asc" },
         select: {
+          variantId: true,
+          variant: { select: { product: { select: adminPhotoSelect } } },
           skuSnapshot: true,
           brandNameSnapshot: true,
           productNameSnapshot: true,

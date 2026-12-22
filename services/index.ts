@@ -1,6 +1,7 @@
 import "server-only";
 
 export {
+  adminPhotoSrc,
   productVersion,
   variantVersion,
   catalogProductHasPhoto,
@@ -22,6 +23,6 @@ export {
   getAdminOrder,
   transitionAdminOrder,
 } from "./admin-orders.server";
-export { findPublishedCatalogPhoto } from "./catalog-photos.server";
+export { findAdminCatalogPhoto, findPublishedCatalogPhoto } from "./catalog-photos.server";
 export { catalog, suggestCatalog, filterCatalog } from "./catalog.server";
 export type { OrderStatus } from "./admin-orders.server";

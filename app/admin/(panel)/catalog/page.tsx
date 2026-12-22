@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { catalogProductHasPhoto, listAdminProducts } from "@/services";
+import { Plus, Search } from "lucide-react";
+import { AdminProductPhoto } from "@/shared/components/admin";
+import { adminPhotoSrc, listAdminProducts } from "@/services";
 import { firstParam } from "@/shared/lib";
 import type { Query } from "@/types";
 
@@ -32,11 +34,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
       <header className="admin-page-header">
         <div>
           <h1>Каталог</h1>
-          <p>Карточки товаров, варианты, розничные цены и публикация.</p>
+          {result && <p>Найдено товаров · {result.total.toLocaleString("ru-RU")}</p>}
         </div>
         {result && (
           <Link href="/admin/catalog/new/" className="admin-button">
-            Добавить товар
+            <Plus aria-hidden="true" /> Добавить товар
           </Link>
         )}
       </header>
@@ -46,7 +48,12 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         </section>
       ) : (
         <>
-          <form className="admin-toolbar" action="/admin/catalog/" method="get" role="search">
+          <form
+            className="admin-toolbar admin-catalog-filters"
+            action="/admin/catalog/"
+            method="get"
+            role="search"
+          >
             <label className="admin-field">
               Поиск
               <input
@@ -80,7 +87,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
               </select>
             </label>
             <button className="admin-button" type="submit">
-              Найти
+              <Search aria-hidden="true" /> Найти
             </button>
             {(search || status || photo || price) && (
               <Link href="/admin/catalog/" className="admin-button admin-button-secondary">
@@ -88,7 +95,10 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
               </Link>
             )}
           </form>
-          <section className="admin-panel" aria-label="Товары">
+          <section
+            className={result.products.length ? "admin-catalog" : "admin-panel"}
+            aria-label="Товары"
+          >
             {result.products.length ? (
               <div className="admin-table-wrap">
                 <table className="admin-table">
@@ -101,23 +111,34 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                     </tr>
                   </thead>
                   <tbody>
-                    {result.products.map((product) => (
-                      <tr key={product.id.toString()}>
-                        <th scope="row">
-                          <Link href={`/admin/catalog/${product.id}/`}>{product.name}</Link>
-                        </th>
-                        <td>{product.brand.name}</td>
-                        <td>{product._count.variants}</td>
-                        <td>
-                          <span className="admin-badge">
-                            {product.isPublished ? "Опубликован" : "Снят с витрины"}
-                          </span>
-                          {!catalogProductHasPhoto(product) && (
-                            <span className="admin-badge tw:ml-2">Без фото</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                    {result.products.map((product) => {
+                      const src = adminPhotoSrc(product);
+                      return (
+                        <tr key={product.id.toString()}>
+                          <th scope="row">
+                            <Link
+                              className="admin-product-link"
+                              prefetch={false}
+                              href={`/admin/catalog/${product.id}/`}
+                            >
+                              <AdminProductPhoto src={src} />
+                              <span>{product.name}</span>
+                            </Link>
+                          </th>
+                          <td>{product.brand.name}</td>
+                          <td>
+                            <span className="admin-mobile-label">Вариантов · </span>
+                            {product._count.variants}
+                          </td>
+                          <td>
+                            <span className="admin-publication" data-live={product.isPublished}>
+                              {product.isPublished ? "Опубликован" : "Снят с витрины"}
+                            </span>
+                            {!src && <span className="admin-muted"> · Без фото</span>}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -125,27 +146,29 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
               <p>По выбранным условиям товаров нет.</p>
             )}
           </section>
-          <nav className="admin-pagination" aria-label="Страницы каталога">
-            {result.page > 1 && (
-              <Link
-                className="admin-button admin-button-secondary"
-                href={pageHref(result.page - 1)}
-              >
-                Назад
-              </Link>
-            )}
-            <span className="admin-muted">
-              {result.page} из {result.pageCount} · Найдено {result.total.toLocaleString("ru-RU")}
-            </span>
-            {result.page < result.pageCount && (
-              <Link
-                className="admin-button admin-button-secondary"
-                href={pageHref(result.page + 1)}
-              >
-                Дальше
-              </Link>
-            )}
-          </nav>
+          {result.pageCount > 1 && (
+            <nav className="admin-pagination" aria-label="Страницы каталога">
+              {result.page > 1 && (
+                <Link
+                  className="admin-button admin-button-secondary"
+                  href={pageHref(result.page - 1)}
+                >
+                  Назад
+                </Link>
+              )}
+              <span className="admin-muted">
+                {result.page} из {result.pageCount}
+              </span>
+              {result.page < result.pageCount && (
+                <Link
+                  className="admin-button admin-button-secondary"
+                  href={pageHref(result.page + 1)}
+                >
+                  Дальше
+                </Link>
+              )}
+            </nav>
+          )}
         </>
       )}
     </>

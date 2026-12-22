@@ -7,11 +7,11 @@ import {
   LogOut,
   Package,
   PanelLeft,
-  Store,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { AdminThemeToggle } from "./admin-theme";
 import { AdminButton } from "./admin-button";
 import { logoutAdmin } from "@/app/admin/admin-actions";
 
@@ -35,10 +35,8 @@ export function AdminShell({ login, children }: { login: string; children: React
       </a>
       <aside id="admin-sidebar" className="admin-sidebar">
         <Link href="/admin/dashboard/" className="admin-brand" aria-label="Lumin Shop — обзор">
-          <span className="admin-brand-icon">
-            <Store size={18} aria-hidden="true" />
-          </span>
-          <strong>Lumin Shop</strong>
+          <span className="admin-emblem" aria-hidden="true" />
+          <strong>Lumin</strong>
         </Link>
         <nav className="admin-nav" aria-label="Разделы админки">
           {navigation.map(({ label, href, icon: Icon }) => (
@@ -60,8 +58,13 @@ export function AdminShell({ login, children }: { login: string; children: React
           <span className="admin-account-login" title={login}>
             {login}
           </span>
-          <Link href="/" className="admin-button admin-button-secondary admin-mobile-store">
-            На витрину <ArrowUpRight size={15} aria-hidden="true" />
+          <AdminThemeToggle />
+          <Link
+            href="/"
+            className="admin-button admin-button-secondary admin-mobile-store"
+            aria-label="На витрину"
+          >
+            <span>На витрину</span> <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
           <AdminButton
             type="submit"
@@ -88,6 +91,7 @@ export function AdminShell({ login, children }: { login: string; children: React
             <PanelLeft size={17} aria-hidden="true" />
           </AdminButton>
           <span className="admin-topbar-section">{section?.label ?? "Админка"}</span>
+          <AdminThemeToggle />
           <Link href="/" className="admin-button admin-button-secondary admin-store-link">
             На витрину <ArrowUpRight size={15} aria-hidden="true" />
           </Link>

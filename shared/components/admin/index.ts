@@ -1,3 +1,5 @@
+export { AdminTheme, AdminThemeToggle } from "./admin-theme";
+export { AdminProductPhoto } from "./admin-product-photo";
 export { AdminButton } from "./admin-button";
 export { AdminShell } from "./admin-shell";
 export { LoginForm } from "./login-form";

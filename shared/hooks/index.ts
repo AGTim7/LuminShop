@@ -1,3 +1,4 @@
+export { useAdminTheme } from "./use-admin-theme";
 export { useBrandDirectory } from "./use-brand-directory";
 export { useCartProducts } from "./use-cart-products";
 export { useCatalogProducts } from "./use-catalog-products";

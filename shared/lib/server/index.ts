@@ -8,6 +8,7 @@ export {
 } from "../admin-auth.server";
 export { catalogPhotoBucket, fetchCatalogPhoto } from "../catalog-photo-storage.server";
 export {
+  catalogPhotoPath,
   readCatalogBrands,
   readCatalogPage,
   readCatalogStats,

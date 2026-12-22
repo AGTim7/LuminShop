@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  adminPhotoSrc,
   catalogProductHasPhoto,
   productVersion,
   readAdminCatalogOptions,
@@ -10,7 +11,7 @@ import {
 } from "@/services";
 import { firstParam } from "@/shared/lib";
 import type { Query } from "@/types";
-import { ProductForm, VariantForm } from "@/shared/components/admin";
+import { AdminProductPhoto, ProductForm, VariantForm } from "@/shared/components/admin";
 import { updateCatalogProduct, updateCatalogVariant } from "../actions";
 
 function priceInRubles(minor: bigint | null) {
@@ -48,12 +49,15 @@ export default async function CatalogProductPage({
   return (
     <>
       <header className="admin-page-header">
-        <div>
-          <h1>{product.name}</h1>
-          <p>
-            {product.brand.name} · {product.isPublished ? "Опубликован" : "Снят с витрины"}
-            {!catalogProductHasPhoto(product) && " · Без фото"}
-          </p>
+        <div className="admin-product-heading">
+          <AdminProductPhoto src={adminPhotoSrc(product)} />
+          <div>
+            <h1>{product.name}</h1>
+            <p>
+              {product.brand.name} · {product.isPublished ? "Опубликован" : "Снят с витрины"}
+              {!catalogProductHasPhoto(product) && " · Без фото"}
+            </p>
+          </div>
         </div>
         <div className="tw:flex tw:flex-wrap tw:gap-2">
           <a href="#variants" className="admin-button admin-button-secondary">

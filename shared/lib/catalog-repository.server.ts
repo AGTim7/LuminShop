@@ -30,7 +30,8 @@ const productDetails = {
   },
 } satisfies Prisma.ProductInclude;
 
-const catalogPhotoPath = (slug: string) => "/api/catalog-photo/" + encodeURIComponent(slug) + "/";
+export const catalogPhotoPath = (slug: string) =>
+  "/api/catalog-photo/" + encodeURIComponent(slug) + "/";
 
 function storefrontProduct(
   product: Prisma.ProductGetPayload<{ include: typeof productDetails }>,

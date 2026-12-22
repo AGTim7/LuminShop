@@ -5,7 +5,7 @@ import { z } from "zod";
 import { Prisma } from "@/prisma/generated/client";
 import { getPrisma } from "@/prisma/prisma-client";
 import { placeholderImage } from "@/shared/data";
-import { catalogPhotoBucket, requireAdmin } from "@/shared/lib/server";
+import { catalogPhotoBucket, catalogPhotoPath, requireAdmin } from "@/shared/lib/server";
 
 const pageSize = 25;
 const identifier = z
@@ -115,6 +115,22 @@ type AdminProduct = Prisma.ProductGetPayload<{ include: typeof productInclude }>
 type AdminVariant = AdminProduct["variants"][number];
 type PhotoFields = Pick<AdminProduct, "image" | "privateCatalogPhoto">;
 
+export const adminPhotoSelect = {
+  id: true,
+  slug: true,
+  isPublished: true,
+  image: true,
+  privateCatalogPhoto: productInclude.privateCatalogPhoto,
+} satisfies Prisma.ProductSelect;
+
+export function adminPhotoSrc(
+  product: Prisma.ProductGetPayload<{ select: typeof adminPhotoSelect }>,
+) {
+  if (!catalogProductHasPhoto(product)) return;
+  if (product.image.length) return product.image[0].trim();
+  return product.isPublished ? catalogPhotoPath(product.slug) : "/admin/photos/" + product.id + "/";
+}
+
 function revision(values: unknown) {
   return createHash("sha256").update(JSON.stringify(values)).digest("hex");
 }
@@ -205,14 +221,10 @@ export async function listAdminProducts(query: {
     take: pageSize,
     orderBy: [{ sortPosition: "asc" }, { id: "asc" }],
     select: {
-      id: true,
-      slug: true,
+      ...adminPhotoSelect,
       name: true,
-      image: true,
-      isPublished: true,
       brand: { select: { name: true } },
       _count: { select: { variants: true } },
-      privateCatalogPhoto: productInclude.privateCatalogPhoto,
     },
   });
   return { products, total, page, pageCount };
