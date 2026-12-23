@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
-import { AdminProductPhoto } from "@/shared/components/admin";
+import { AdminProductPhoto, SupplierPriceImportDialog } from "@/shared/components/admin";
 import { adminPhotoSrc, listAdminProducts } from "@/services";
 import { firstParam } from "@/shared/lib";
 import type { Query } from "@/types";
@@ -37,9 +37,12 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           {result && <p>Найдено товаров · {result.total.toLocaleString("ru-RU")}</p>}
         </div>
         {result && (
-          <Link href="/admin/catalog/new/" className="admin-button">
-            <Plus aria-hidden="true" /> Добавить товар
-          </Link>
+          <div className="tw:flex tw:flex-wrap tw:gap-2">
+            <SupplierPriceImportDialog />
+            <Link href="/admin/catalog/new/" className="admin-button">
+              <Plus aria-hidden="true" /> Добавить товар
+            </Link>
+          </div>
         )}
       </header>
       {!result ? (

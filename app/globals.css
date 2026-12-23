@@ -3,6 +3,9 @@
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 @import "./styles/storefront.css";
 @import "./styles/header-search.css";
+@import "./styles/shop.css";
+@import "./styles/gallery.css";
+@import "./styles/collection.css";
 
 @theme inline {
   --color-shop-surface: var(--bone);

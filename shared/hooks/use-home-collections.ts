@@ -11,7 +11,7 @@ export function useHomeCollections(products: Product[], selective: Product[], li
   const recent = useShop((state) => state.recent);
   const viewed = useCatalogProducts(choice === "recent" ? recent : []);
   const items = {
-    new: products,
+    new: products.length > limit ? products.slice(limit) : products,
     hit: products,
     selective,
     recent: viewed.products,

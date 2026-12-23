@@ -1,11 +1,18 @@
 import type { CatalogFormState } from "@/types";
-import { maxProductNotes, minorUnitsPerRuble, productFlagLabels } from "@/shared/config";
+import {
+  maxProductNotes,
+  maxSupplierPriceNameLength,
+  maxSupplierPriceNames,
+  minorUnitsPerRuble,
+  productFlagLabels,
+} from "@/shared/config";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { Prisma } from "@/prisma/generated/client";
 import { getPrisma } from "@/prisma/prisma-client";
 import { placeholderImage } from "@/shared/data";
 import { catalogPhotoBucket, catalogPhotoPath, requireAdmin } from "@/shared/lib/server";
+import { supplierPriceNameKey } from "@/shared/lib/supplier-price-matching";
 
 const pageSize = 25;
 const identifier = z
@@ -98,6 +105,12 @@ const sku = z
   .min(1)
   .max(120)
   .regex(/^[^\s]+$/);
+const supplierPriceNames = z
+  .string()
+  .transform((value) => [
+    ...new Set(value.split(/\r?\n/).map(supplierPriceNameKey).filter(Boolean)),
+  ])
+  .pipe(z.array(z.string().max(maxSupplierPriceNameLength)).max(maxSupplierPriceNames));
 const productInclude = {
   brand: true,
   flags: { orderBy: { flag: "asc" } },
@@ -158,6 +171,7 @@ export function variantVersion(variant: AdminVariant) {
     variant.volumeMl?.toString(),
     variant.priceMinor?.toString(),
     variant.basePriceMinor?.toString(),
+    variant.supplierPriceNames,
     variant.availability,
     variant.previewPosition,
     variant.supplierPrice?.bestSupplier,
@@ -423,8 +437,15 @@ export async function saveAdminVariant(
   const fields = formValues(data);
   const variant = variantFields.safeParse({ ...fields, preview: data.has("preview") });
   const newSku = sku.safeParse(fields.sku);
+  const priceNames = supplierPriceNames.optional().safeParse(fields.supplierPriceNames);
   if (!variant.success || (!variantId && !newSku.success)) {
     return { error: "Проверьте SKU, название, тип, особенности флакона и объём.", fields };
+  }
+  if (!priceNames.success) {
+    return {
+      error: `Укажите до ${maxSupplierPriceNames} наименований из прайса по ${maxSupplierPriceNameLength} символов, каждое с новой строки.`,
+      fields,
+    };
   }
   const { volumeMl, preview, ...updates } = variant.data;
 
@@ -457,6 +478,7 @@ export async function saveAdminVariant(
           ...updates,
           volumeMl: volumeMl || null,
           priceMinor: previous?.supplierPrice ? undefined : priceMinor,
+          supplierPriceNames: previous ? priceNames.data : undefined,
           previewPosition: preview ? (previous?.previewPosition ?? nextPreview) : null,
         };
         if (previous) {

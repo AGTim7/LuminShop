@@ -17,11 +17,7 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
         <Breadcrumbs current="Бренды" />
         <div className="page-head">
           <div>
-            <p className="eyebrow">Имена, за которыми стоят истории</p>
             <h1>Бренды</h1>
-            <p>
-              У каждого дома свой почерк. Найдите знакомое имя или откройте новый мир парфюмерии.
-            </p>
           </div>
         </div>
         <BrandDirectory key={category} category={category} brands={brands} />

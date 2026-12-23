@@ -40,7 +40,7 @@ export function HeaderSearch() {
       </button>
       <dialog
         ref={dialog}
-        className="header-search-dialog tw:bg-shop-surface tw:text-shop-ink"
+        className="header-search-dialog"
         id={dialogId}
         aria-labelledby={titleId}
         onClose={onClose}

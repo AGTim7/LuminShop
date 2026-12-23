@@ -1,3 +1,4 @@
+import { fragranceDescriptions } from "@/shared/config";
 import Link from "next/link";
 import { Breadcrumbs } from "@/shared/components/layout/breadcrumbs";
 import { brandPath, normalize } from "@/shared/lib";
@@ -30,6 +31,7 @@ function NoteTags({ notes }: { notes: string[] }) {
 }
 
 export function ProductDetail({ product, initialSku }: { product: Product; initialSku?: string }) {
+  const description = fragranceDescriptions.get(product.id);
   const brand = product.brand.toLocaleUpperCase("ru");
   const brandUrl = brandPath(product.brandId);
   const audience = product.gender ? audienceLabels[product.gender] : undefined;
@@ -100,11 +102,13 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
         </nav>
         <section className="product-information">
           <div id="product-description">
-            <h2>Характер аромата</h2>
-            <p className="muted">
-              Описание аромата пока не добавлено. Объём, концентрация и формат указаны в вариантах
-              товара.
-            </p>
+            <h2>{description || product.notes.length ? "Характер аромата" : "Формат"}</h2>
+            {!description && !product.notes.length && (
+              <p>
+                {product.type} · {product.volumes.map((v) => v.label).join(", ")}
+              </p>
+            )}
+            {description && <p className="muted">{description}</p>}
             {(showPyramid || product.notes.length > 0) && (
               <section className="fragrance-notes" aria-label={notesTitle}>
                 <h3 className="notes-title">{notesTitle}</h3>
@@ -149,15 +153,6 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
             Отзывы покупателей Lumin появятся после запуска магазина. Сохраните аромат в избранное,
             чтобы вернуться к нему позже.
           </p>
-        </section>
-        <section className="section">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">Продолжить знакомство</p>
-              <h2>Вам также может понравиться</h2>
-            </div>
-          </div>
-          <div className="product-grid" />
         </section>
         <ViewedProducts productId={product.id} />
       </div>

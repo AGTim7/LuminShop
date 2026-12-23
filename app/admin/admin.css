@@ -261,6 +261,145 @@ body:has(.admin-root) {
   background: var(--admin-surface);
   box-shadow: var(--admin-shadow);
 }
+.admin-dialog-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  background: rgb(29 20 24 / 50%);
+}
+.admin-dialog {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  width: min(500px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(16px, 4vw, 24px);
+  translate: -50% -50%;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  box-shadow: 0 18px 64px rgb(46 26 19 / 20%);
+}
+.admin-dialog-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 12px;
+  margin-bottom: 20px;
+}
+.admin-root .admin-dialog-header h2 {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  font-size: clamp(20px, 4vw, 23px);
+}
+.admin-dialog-header p {
+  grid-column: 1 / -1;
+}
+.admin-dialog-icon,
+.admin-file-drop-icon {
+  display: grid;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--admin-accent-soft);
+  color: var(--admin-accent);
+}
+.admin-dialog-icon svg.lucide,
+.admin-file-drop-icon svg.lucide {
+  width: 22px;
+  height: 22px;
+}
+.admin-file-drop {
+  display: flex;
+  min-width: 0;
+  min-height: 158px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px dashed var(--admin-field-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-bg);
+  color: var(--admin-ink);
+  font-size: 13px;
+}
+.admin-file-drop :is(strong, .admin-muted) {
+  display: block;
+}
+.admin-file-drop strong {
+  font-size: 14px;
+}
+.admin-file-drop:is(:hover, [data-dragging="true"]):enabled {
+  border-color: var(--admin-accent);
+  background: color-mix(in srgb, var(--admin-accent-soft) 45%, var(--admin-surface));
+}
+.admin-file-drop[data-selected="true"] {
+  min-height: 76px;
+  flex-direction: row;
+  justify-content: flex-start;
+  border-style: solid;
+  text-align: left;
+}
+.admin-file-drop-name {
+  flex: 1;
+  min-width: 0;
+}
+.admin-file-drop-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-file-drop-action {
+  color: var(--admin-accent);
+  font-weight: 650;
+}
+.admin-file-drop-limit {
+  margin-top: 5px;
+}
+.admin-dialog-actions,
+.admin-dialog-actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.admin-dialog-actions > span {
+  margin-inline-end: auto;
+  font-size: 13px;
+}
+.admin-root .admin-toast {
+  max-width: 440px;
+  align-items: flex-start;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  box-shadow: var(--admin-shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-dialog-backdrop,
+  .admin-dialog {
+    transition: opacity 160ms var(--admin-ease);
+  }
+  .admin-dialog {
+    transition:
+      opacity 160ms var(--admin-ease),
+      scale 160ms var(--admin-ease);
+  }
+  :is(.admin-dialog-backdrop, .admin-dialog):is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  .admin-dialog:is([data-starting-style], [data-ending-style]) {
+    scale: 0.98;
+  }
+}
 .admin-root .admin-stack {
   display: grid;
   align-content: start;

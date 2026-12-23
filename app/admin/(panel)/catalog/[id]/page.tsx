@@ -128,6 +128,7 @@ export default async function CatalogProductPage({
                   preview: item.previewPosition !== null,
                   supplier: item.supplierPrice?.bestSupplier,
                   basePrice: priceInRubles(item.basePriceMinor),
+                  supplierPriceNames: item.supplierPriceNames.join("\n"),
                 }}
               />
             </details>

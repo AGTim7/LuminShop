@@ -11,9 +11,7 @@ export default function FavoritesPage() {
         <Breadcrumbs current="Избранное" />
         <div className="page-head">
           <div>
-            <p className="eyebrow">Ваш личный выбор</p>
-            <h1>Избранные</h1>
-            <p>Ароматы и находки, к которым вы захотели вернуться.</p>
+            <h1>Избранное</h1>
           </div>
         </div>
         <p id="favorites-status" className="muted" role="status" />

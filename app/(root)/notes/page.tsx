@@ -12,11 +12,7 @@ export default function NotesPage() {
         <Breadcrumbs current="Ноты" />
         <div className="page-head">
           <div>
-            <p className="eyebrow">Парфюмерный путеводитель</p>
             <h1>Ноты</h1>
-            <p>
-              От первой ассоциации до любимой композиции. Выберите ноту, с которой хочется начать.
-            </p>
           </div>
         </div>
         <SearchableDirectory entries={directory.notes} />
