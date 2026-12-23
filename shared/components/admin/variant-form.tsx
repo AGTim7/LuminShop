@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { maxSupplierPriceNameLength, maxSupplierPriceNames } from "@/shared/config";
 import type { CatalogFormAction } from "@/types";
 
 type VariantFields = {
@@ -14,6 +15,7 @@ type VariantFields = {
   preview: boolean;
   supplier?: string;
   basePrice?: string;
+  supplierPriceNames?: string;
 };
 
 export function VariantForm({
@@ -114,6 +116,18 @@ export function VariantForm({
         </p>
       )}
       {variant?.basePrice && <p className="admin-muted">Закупочная цена · {variant.basePrice} ₽</p>}
+      {variant && (
+        <label className="admin-field">
+          Наименования из прайса
+          <textarea
+            name="supplierPriceNames"
+            rows={2}
+            maxLength={(maxSupplierPriceNameLength + 1) * maxSupplierPriceNames}
+            defaultValue={fields?.supplierPriceNames ?? variant.supplierPriceNames}
+          />
+          <small>Для ручного сопоставления с этим SKU. По одному наименованию на строку.</small>
+        </label>
+      )}
       <label className="tw:admin-inline-field">
         <input type="checkbox" name="preview" defaultChecked={preview} /> Показывать вариант в
         карточке каталога

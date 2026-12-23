@@ -65,6 +65,7 @@ model ProductVariant {
   formatLabel     String      @map("format_label")
   volumeMl        Decimal?    @map("volume_ml")
   basePriceMinor  BigInt?     @map("base_price_minor")
+  supplierPriceNames String[] @default([]) @map("supplier_price_names")
   priceMinor      BigInt?     @map("price_minor")
   availability    String      @default("unknown")
   position        Int

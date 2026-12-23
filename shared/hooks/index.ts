@@ -9,3 +9,4 @@ export { useHeaderSearch } from "./use-header-search";
 export { useHomeCollections } from "./use-home-collections";
 export { useProductNotes } from "./use-product-notes";
 export { useProductOptions } from "./use-product-options";
+export { useSupplierPriceImport } from "./use-supplier-price-import";
