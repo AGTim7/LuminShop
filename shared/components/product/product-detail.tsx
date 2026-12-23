@@ -1,4 +1,4 @@
-import { campaigns } from "@/shared/config";
+import { fragranceDescriptions } from "@/shared/config";
 import Link from "next/link";
 import { Breadcrumbs } from "@/shared/components/layout/breadcrumbs";
 import { brandPath, normalize } from "@/shared/lib";
@@ -31,7 +31,7 @@ function NoteTags({ notes }: { notes: string[] }) {
 }
 
 export function ProductDetail({ product, initialSku }: { product: Product; initialSku?: string }) {
-  const campaign = campaigns.find((item) => item.id === product.id);
+  const description = fragranceDescriptions.get(product.id);
   const brand = product.brand.toLocaleUpperCase("ru");
   const brandUrl = brandPath(product.brandId);
   const audience = product.gender ? audienceLabels[product.gender] : undefined;
@@ -102,13 +102,13 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
         </nav>
         <section className="product-information">
           <div id="product-description">
-            <h2>{campaign || product.notes.length ? "Характер аромата" : "Формат"}</h2>
-            {!campaign && !product.notes.length && (
+            <h2>{description || product.notes.length ? "Характер аромата" : "Формат"}</h2>
+            {!description && !product.notes.length && (
               <p>
                 {product.type} · {product.volumes.map((v) => v.label).join(", ")}
               </p>
             )}
-            {campaign && <p className="muted">{campaign.description}</p>}
+            {description && <p className="muted">{description}</p>}
             {(showPyramid || product.notes.length > 0) && (
               <section className="fragrance-notes" aria-label={notesTitle}>
                 <h3 className="notes-title">{notesTitle}</h3>

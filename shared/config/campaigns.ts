@@ -1,4 +1,4 @@
-export const campaigns = [
+const fragrances = [
   {
     id: "warehouse-4fc9b1627e61e307",
     image: "/assets/campaigns/khamrah.webp",
@@ -11,9 +11,21 @@ export const campaigns = [
   },
   {
     id: "warehouse-46ad20ea4e4b9e63",
-    image: "/assets/campaigns/imagination.webp",
     description: "Свежесть калабрийского бергамота, пряный имбирь и дымная глубина чёрного чая.",
   },
+  {
+    id: "catalog-p25530",
+    image: "/assets/campaigns/lost-cherry.webp",
+    description: "Терпкая вишня и горький миндаль сменяются тёплыми нотами розы и бобов тонка.",
+  },
 ];
+
+export const fragranceDescriptions = new Map(
+  fragrances.map(({ id, description }) => [id, description]),
+);
+
+export const campaigns = fragrances.flatMap(({ id, image, description }) =>
+  image ? [{ id, image, description }] : [],
+);
 
 export type Campaign = (typeof campaigns)[number] & { name: string; brand: string; url: string };
